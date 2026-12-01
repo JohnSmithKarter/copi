@@ -58,10 +58,10 @@
 
 Проверено на этой машине (`flutter doctor`):
 
-- Flutter stable **3.47.7** (macOS, Apple Silicon)
-- Xcode **27.0**
+- Flutter stable **3.47.8** (macOS, Apple Silicon)
+- Xcode **27.2**
 
-Предупреждение про лицензии Android SDK на запуск macOS-приложения не влияет. Для Windows-сборки оно тоже не нужно.
+Android SDK установлен. Для сборки macOS-приложения он не нужен.
 
 ## Запуск
 
