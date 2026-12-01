@@ -6,6 +6,7 @@ import 'package:copi/features/presets/presentation/pages/preset_editor_page.dart
 import 'package:copi/features/presets/presentation/pages/preset_help_page.dart';
 import 'package:copi/features/presets/presentation/pages/preset_list_page.dart';
 import 'package:copi/features/settings/presentation/pages/settings_page.dart';
+import 'package:copi/features/sync/presentation/pages/compare_page.dart';
 import 'package:copi/features/sync/presentation/pages/sync_page.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,6 +56,15 @@ Future<void> openPresetHelp(BuildContext context) => Navigator.of(context).push(
       MacosPageRoute<void>(
         settings: const RouteSettings(name: 'preset-help'),
         builder: (context) => const PresetHelpPage(),
+      ),
+    );
+
+/// Сравнение папок пресета без записи на диск.
+Future<void> openCompare(BuildContext context, {required String presetId}) =>
+    Navigator.of(context).push(
+      MacosPageRoute<void>(
+        settings: const RouteSettings(name: 'compare'),
+        builder: (context) => ComparePage(presetId: presetId),
       ),
     );
 

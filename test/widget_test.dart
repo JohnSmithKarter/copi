@@ -207,6 +207,7 @@ void main() {
     );
     await tester.tap(find.text('Copies'));
     await tester.pumpAndSettle();
+    expect(find.text('Compare'), findsOneWidget);
     await tester.tap(find.text('Edit'));
     await tester.pumpAndSettle();
 

@@ -48,6 +48,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$home$en home = Translations$home$en.internal(_root);
 	late final Translations$settings$en settings = Translations$settings$en.internal(_root);
 	late final Translations$presets$en presets = Translations$presets$en.internal(_root);
+	late final Translations$compare$en compare = Translations$compare$en.internal(_root);
 	late final Translations$sync$en sync = Translations$sync$en.internal(_root);
 	late final Translations$about$en about = Translations$about$en.internal(_root);
 	late final Translations$logs$en logs = Translations$logs$en.internal(_root);
@@ -166,6 +167,9 @@ class Translations$presets$en {
 	/// en: 'Run'
 	String get run => 'Run';
 
+	/// en: 'Compare'
+	String get compare => 'Compare';
+
 	/// en: 'From'
 	String get source => 'From';
 
@@ -236,6 +240,33 @@ class Translations$presets$en {
 	String get cancel => 'Cancel';
 
 	late final Translations$presets$help$en help = Translations$presets$help$en.internal(_root);
+}
+
+// Path: compare
+class Translations$compare$en {
+	Translations$compare$en.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Compare'
+	String get title => 'Compare';
+
+	/// en: 'New'
+	String get added => 'New';
+
+	/// en: 'Changed'
+	String get changed => 'Changed';
+
+	/// en: 'Removed'
+	String get removed => 'Removed';
+
+	/// en: 'No differences'
+	String get empty => 'No differences';
+
+	/// en: 'New and changed leaves these files in place when you run the copy.'
+	String get kept => 'New and changed leaves these files in place when you run the copy.';
 }
 
 // Path: sync
@@ -318,8 +349,8 @@ class Translations$about$en {
 	/// en: 'What it does'
 	String get canTitle => 'What it does';
 
-	/// en: 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.'
-	String get can => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.';
+	/// en: 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. Before a run, compare shows new, changed, and removed files. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.'
+	String get can => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. Before a run, compare shows new, changed, and removed files. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.';
 
 	/// en: 'Limits'
 	String get limitsTitle => 'Limits';
@@ -468,6 +499,7 @@ extension on Translations {
 			'presets.delete' => 'Delete',
 			'presets.edit' => 'Edit',
 			'presets.run' => 'Run',
+			'presets.compare' => 'Compare',
 			'presets.source' => 'From',
 			'presets.destination' => 'To',
 			'presets.addPair' => 'Another folder',
@@ -502,6 +534,12 @@ extension on Translations {
 			'presets.help.more' => 'Another folder remembers the current pair and clears the choice so you can pick the next one. Every pair is saved under one name and runs together. With a single folder you can skip that button: Save takes whatever is selected now.',
 			'presets.help.sameNameTitle' => 'Same names',
 			'presets.help.sameName' => 'If the disk already has a file with that name, copying asks you to replace it, keep both, or skip it. Keep both adds “ (1)” to the copy’s name. Apply to all repeats the choice for the rest of the run. In Match source, that “ (1)” copy is removed on the next run, because it is not in the source.',
+			'compare.title' => 'Compare',
+			'compare.added' => 'New',
+			'compare.changed' => 'Changed',
+			'compare.removed' => 'Removed',
+			'compare.empty' => 'No differences',
+			'compare.kept' => 'New and changed leaves these files in place when you run the copy.',
 			'sync.title' => 'Sync',
 			'sync.scanning' => 'Looking through folders',
 			'sync.copying' => 'Copying',
@@ -523,7 +561,7 @@ extension on Translations {
 			'about.goalTitle' => 'Why it exists',
 			'about.goal' => 'copi copies local folders onto another disk for you. Choose the folders you usually drag by hand, save a copy, and run it again next time.',
 			'about.canTitle' => 'What it does',
-			'about.can' => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.',
+			'about.can' => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. Before a run, compare shows new, changed, and removed files. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.',
 			'about.limitsTitle' => 'Limits',
 			'about.limits' => 'A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.',
 			'logs.title' => 'Logs',

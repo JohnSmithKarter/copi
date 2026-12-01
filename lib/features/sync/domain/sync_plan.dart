@@ -60,8 +60,8 @@ List<PlannedOperation> planOperations({
       continue;
     }
     final destinationFile = destination.files[path];
-    final changed =
-        destinationFile == null || _changed(sourceFile, destinationFile);
+    final changed = destinationFile == null ||
+        !sameFileSnapshot(sourceFile, destinationFile);
     if (changed) {
       operations.add(
         PlannedOperation(
@@ -140,8 +140,9 @@ List<PlannedOperation> planOperations({
 bool _inSource(SyncTree source, String path) =>
     source.files.containsKey(path) || source.links.containsKey(path);
 
-bool _changed(FileSnapshot source, FileSnapshot destination) =>
-    source.size != destination.size ||
-    _seconds(source.modified) != _seconds(destination.modified);
+/// Тот же файл: совпали размер и дата с точностью до секунды.
+bool sameFileSnapshot(FileSnapshot source, FileSnapshot destination) =>
+    source.size == destination.size &&
+    _seconds(source.modified) == _seconds(destination.modified);
 
 int _seconds(DateTime value) => value.millisecondsSinceEpoch ~/ 1000;

@@ -100,6 +100,13 @@ class _PresetCard extends ConsumerWidget {
               ),
               AppGap.w8,
               MacosButton(
+                label: translations.compare,
+                onPressed: () => unawaited(
+                  openCompare(context, presetId: preset.id),
+                ),
+              ),
+              AppGap.w8,
+              MacosButton(
                 label: translations.edit,
                 onPressed: () => unawaited(
                   openPresetEditor(context, preset: preset),

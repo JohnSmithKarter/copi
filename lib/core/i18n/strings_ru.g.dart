@@ -43,6 +43,7 @@ class TranslationsRu extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$home$ru home = _Translations$home$ru._(_root);
 	@override late final _Translations$settings$ru settings = _Translations$settings$ru._(_root);
 	@override late final _Translations$presets$ru presets = _Translations$presets$ru._(_root);
+	@override late final _Translations$compare$ru compare = _Translations$compare$ru._(_root);
 	@override late final _Translations$sync$ru sync = _Translations$sync$ru._(_root);
 	@override late final _Translations$about$ru about = _Translations$about$ru._(_root);
 	@override late final _Translations$logs$ru logs = _Translations$logs$ru._(_root);
@@ -103,6 +104,7 @@ class _Translations$presets$ru extends Translations$presets$en {
 	@override String get delete => 'Удалить';
 	@override String get edit => 'Изменить';
 	@override String get run => 'Запустить';
+	@override String get compare => 'Сравнить';
 	@override String get source => 'Откуда';
 	@override String get destination => 'Куда';
 	@override String get addPair => 'Ещё папка';
@@ -127,6 +129,21 @@ class _Translations$presets$ru extends Translations$presets$en {
 	@override String get deleteBody => 'Сохранённые папки будут забыты. Файлы на диске останутся.';
 	@override String get cancel => 'Отмена';
 	@override late final _Translations$presets$help$ru help = _Translations$presets$help$ru._(_root);
+}
+
+// Path: compare
+class _Translations$compare$ru extends Translations$compare$en {
+	_Translations$compare$ru._(TranslationsRu root) : this._root = root, super.internal(root);
+
+	final TranslationsRu _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Сравнение';
+	@override String get added => 'Новые';
+	@override String get changed => 'Изменённые';
+	@override String get removed => 'Удалённые';
+	@override String get empty => 'Отличий нет';
+	@override String get kept => 'В режиме «Новое и изменённое» эти файлы при запуске не удаляются.';
 }
 
 // Path: sync
@@ -166,7 +183,7 @@ class _Translations$about$ru extends Translations$about$en {
 	@override String get goalTitle => 'Зачем это';
 	@override String get goal => 'copi сам копирует локальные папки на другой диск. Один раз указываете папки, которые обычно переносите руками, сохраняете копию и запускаете её в следующий раз.';
 	@override String get canTitle => 'Что умеет';
-	@override String get can => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.';
+	@override String get can => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. До запуска сравнение показывает новые, изменённые и удалённые файлы. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.';
 	@override String get limitsTitle => 'Ограничения';
 	@override String get limits => 'Файл считается тем же, если совпали размер и дата, без сверки по хешу. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.';
 }
@@ -269,6 +286,7 @@ extension on TranslationsRu {
 			'presets.delete' => 'Удалить',
 			'presets.edit' => 'Изменить',
 			'presets.run' => 'Запустить',
+			'presets.compare' => 'Сравнить',
 			'presets.source' => 'Откуда',
 			'presets.destination' => 'Куда',
 			'presets.addPair' => 'Ещё папка',
@@ -303,6 +321,12 @@ extension on TranslationsRu {
 			'presets.help.more' => '«Ещё папка» запоминает текущую пару и очищает выбор, чтобы указать следующую. Все пары сохраняются под одним именем и запускаются вместе. Если папка одна, кнопку можно не нажимать: «Сохранить» возьмёт то, что выбрано сейчас.',
 			'presets.help.sameNameTitle' => 'Одинаковые имена',
 			'presets.help.sameName' => 'Если на диске уже есть файл с таким именем, копирование спрашивает: заменить, оставить оба или пропустить. «Оставить оба» дописывает к имени копии « (1)». «Выполнить для всех» повторяет выбор до конца запуска. В режиме «Как в источнике» копия с « (1)» пропадёт при следующем запуске: в источнике её нет.',
+			'compare.title' => 'Сравнение',
+			'compare.added' => 'Новые',
+			'compare.changed' => 'Изменённые',
+			'compare.removed' => 'Удалённые',
+			'compare.empty' => 'Отличий нет',
+			'compare.kept' => 'В режиме «Новое и изменённое» эти файлы при запуске не удаляются.',
 			'sync.title' => 'Синхронизация',
 			'sync.scanning' => 'Смотрим папки',
 			'sync.copying' => 'Копирование',
@@ -324,7 +348,7 @@ extension on TranslationsRu {
 			'about.goalTitle' => 'Зачем это',
 			'about.goal' => 'copi сам копирует локальные папки на другой диск. Один раз указываете папки, которые обычно переносите руками, сохраняете копию и запускаете её в следующий раз.',
 			'about.canTitle' => 'Что умеет',
-			'about.can' => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.',
+			'about.can' => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. До запуска сравнение показывает новые, изменённые и удалённые файлы. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.',
 			'about.limitsTitle' => 'Ограничения',
 			'about.limits' => 'Файл считается тем же, если совпали размер и дата, без сверки по хешу. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.',
 			'logs.title' => 'Логи',

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/logging/app_failure.dart';
 import 'package:copi/core/logging/app_log.dart';
+import 'package:copi/features/sync/data/sync_tree_reader.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
 import 'package:copi/features/sync/domain/sync_plan.dart';
 import 'package:copi/features/sync/domain/sync_progress.dart';
@@ -212,40 +213,8 @@ class SyncEngine {
   }
 
   SyncTree _scan(String root, {required bool source}) {
-    final files = <String, FileSnapshot>{};
-    final directories = <String>{};
-    final links = <String, String>{};
     try {
-      for (final entity in Directory(root).listSync(
-        recursive: true,
-        followLinks: false,
-      )) {
-        if (entity is Link) {
-          final relative = _relative(root, entity.path);
-          if (relative.isEmpty) {
-            continue;
-          }
-          links[relative] = entity.targetSync();
-          continue;
-        }
-        final relative = _relative(root, entity.path);
-        if (relative.isEmpty) {
-          continue;
-        }
-        if (entity is Directory) {
-          directories.add(relative);
-          continue;
-        }
-        if (entity is! File) {
-          continue;
-        }
-        final stat = entity.statSync();
-        files[relative] = FileSnapshot(
-          relativePath: relative,
-          size: stat.size,
-          modified: stat.modified,
-        );
-      }
+      return scanSyncTree(root);
     } on FileSystemException catch (error, stackTrace) {
       _log.abort(
         source
@@ -258,7 +227,6 @@ class SyncEngine {
         stackTrace: stackTrace,
       );
     }
-    return SyncTree(files: files, directories: directories, links: links);
   }
 
   Future<_Outcome> _perform(
@@ -543,14 +511,6 @@ class SyncEngine {
 
   String _join(String root, String relative) =>
       p.joinAll([root, ...relative.split('/')]);
-
-  String _relative(String root, String full) {
-    final relative = p.relative(p.normalize(full), from: p.normalize(root));
-    if (relative == '.' || relative.startsWith('..')) {
-      return '';
-    }
-    return p.split(relative).join('/');
-  }
 }
 
 class _Outcome {

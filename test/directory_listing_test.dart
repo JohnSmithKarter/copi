@@ -1,14 +1,22 @@
 import 'dart:io';
 
+import 'package:copi/core/storage/shared_preferences_provider.dart';
 import 'package:copi/features/home/presentation/directory_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('an open folder shows a file that appears later', () async {
     final folder = await Directory.systemTemp.createTemp('copi_watch_');
     addTearDown(() async => folder.delete(recursive: true));
-    final container = ProviderContainer();
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(preferences),
+      ],
+    );
     addTearDown(container.dispose);
     final subscription = container.listen(
       directoryListingProvider(folder.path),
