@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/domain/sync_mode.dart';
 import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/domain/preset_repository.dart';
@@ -76,6 +77,7 @@ Map<String, Object?> _encodePair(PresetPair pair) => {
       'sourceLabel': pair.sourceLabel,
       'destinationLabel': pair.destinationLabel,
       'mode': pair.mode.name,
+      'scope': pair.scope.name,
     };
 
 Preset? _decodePreset(Map<Object?, Object?> json) {
@@ -105,16 +107,21 @@ PresetPair? _decodePair(Map<Object?, Object?> json) {
   final sourceLabel = json['sourceLabel'];
   final destinationLabel = json['destinationLabel'];
   final mode = json['mode'];
+  final rawScope = json['scope'];
   if (id is! String ||
       sourceBookmark is! String ||
       destinationBookmark is! String ||
       sourceLabel is! String ||
       destinationLabel is! String ||
-      mode is! String) {
+      mode is! String ||
+      (rawScope != null && rawScope is! String)) {
     return null;
   }
   final syncMode = SyncMode.values.asNameMap()[mode];
-  if (syncMode == null) {
+  final scope = rawScope == null
+      ? CopyScope.folder
+      : CopyScope.values.asNameMap()[rawScope];
+  if (syncMode == null || scope == null) {
     return null;
   }
   return PresetPair(
@@ -124,5 +131,6 @@ PresetPair? _decodePair(Map<Object?, Object?> json) {
     sourceLabel: sourceLabel,
     destinationLabel: destinationLabel,
     mode: syncMode,
+    scope: scope,
   );
 }

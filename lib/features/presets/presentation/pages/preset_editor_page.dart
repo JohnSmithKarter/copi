@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/domain/sync_mode.dart';
 import 'package:copi/core/i18n/strings.g.dart';
 import 'package:copi/core/logging/app_failure.dart';
@@ -39,6 +40,7 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
   String? _sourcePath;
   String? _destinationPath;
   SyncMode _mode = SyncMode.mirror;
+  CopyScope _scope = CopyScope.folder;
   String? _errorCode;
 
   @override
@@ -50,6 +52,7 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
     final first = preset?.pairs;
     if (first != null && first.isNotEmpty) {
       _mode = first.first.mode;
+      _scope = first.first.scope;
     }
   }
 
@@ -130,6 +133,21 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
                     if (_errorCode == 'needName')
                       _ErrorLine(text: _errorText(context)),
                     AppGap.h12,
+                    MacosRadioGroup<CopyScope>(
+                      value: _scope,
+                      onChanged: (value) => setState(() => _scope = value),
+                      options: [
+                        MacosRadioOption(
+                          value: CopyScope.folder,
+                          label: translations.copyFolder,
+                        ),
+                        MacosRadioOption(
+                          value: CopyScope.contents,
+                          label: translations.copyContents,
+                        ),
+                      ],
+                    ),
+                    AppGap.h12,
                     MacosRadioGroup<SyncMode>(
                       value: _mode,
                       onChanged: (value) => setState(() => _mode = value),
@@ -146,9 +164,7 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
                     ),
                     AppGap.h8,
                     Text(
-                      _mode == SyncMode.mirror
-                          ? translations.mirrorHint
-                          : translations.additiveHint,
+                      _placementHint(),
                       style: TextStyle(
                         fontSize: 12,
                         color: CupertinoColors.secondaryLabel.resolveFrom(
@@ -254,7 +270,10 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
           Preset(
             id: widget.preset?.id ?? newEntityId(),
             name: name,
-            pairs: [for (final pair in _pairs) pair.copyWith(mode: _mode)],
+            pairs: [
+              for (final pair in _pairs)
+                pair.copyWith(mode: _mode, scope: _scope),
+            ],
           ),
         );
     if (!mounted) {
@@ -279,7 +298,11 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
     }
     final sourcePath = p.normalize(source);
     final destinationPath = p.normalize(destination);
-    final copyRoot = p.join(destinationPath, p.basename(sourcePath));
+    final copyRoot = copyDestination(
+      sourcePath: sourcePath,
+      destinationPath: destinationPath,
+      scope: _scope,
+    );
     if (p.equals(sourcePath, destinationPath) ||
         p.equals(sourcePath, copyRoot) ||
         p.isWithin(sourcePath, copyRoot) ||
@@ -298,11 +321,23 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
         sourceLabel: source,
         destinationLabel: destination,
         mode: _mode,
+        scope: _scope,
       );
     } on AppFailure {
       setState(() => _errorCode = 'bookmark');
       return null;
     }
+  }
+
+  String _placementHint() {
+    final translations = context.t.presets;
+    return switch ((_scope, _mode)) {
+      (CopyScope.folder, SyncMode.mirror) => translations.mirrorHint,
+      (CopyScope.folder, SyncMode.additive) => translations.additiveHint,
+      (CopyScope.contents, SyncMode.mirror) => translations.contentsMirrorHint,
+      (CopyScope.contents, SyncMode.additive) =>
+        translations.contentsAdditiveHint,
+    };
   }
 
   String? _selectedLabel(String? path) {

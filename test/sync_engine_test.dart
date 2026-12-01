@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:copi/core/logging/app_failure.dart';
 import 'package:copi/core/logging/app_log.dart';
 import 'package:copi/features/sync/data/sync_engine.dart';
+import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/domain/sync_mode.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
 import 'package:copi/features/sync/domain/sync_plan.dart';
@@ -349,6 +350,7 @@ void main() {
           sourcePath: source.path,
           destinationPath: destination.path,
           mode: SyncMode.additive,
+          scope: CopyScope.folder,
         ),
       ],
       cancellation: token,
@@ -531,6 +533,48 @@ void main() {
     expect(asked, 0);
     expect(await destinationFile.readAsString(), 'same');
   });
+
+  test('contents land in the chosen folder without a wrapper', () async {
+    final source =
+        await Directory.systemTemp.createTemp('copi_contents_source_');
+    final destination =
+        await Directory.systemTemp.createTemp('copi_contents_dest_');
+    addTearDown(() async {
+      await source.delete(recursive: true);
+      await destination.delete(recursive: true);
+    });
+    await File('${source.path}/note.txt').writeAsString('note');
+    await Directory('${source.path}/nested').create();
+    await File('${source.path}/nested/inner.txt').writeAsString('inner');
+    await File('${destination.path}/keep.txt').writeAsString('keep');
+
+    await _run(
+      source: source.path,
+      destination: destination.path,
+      mode: SyncMode.additive,
+      scope: CopyScope.contents,
+    );
+
+    expect(await File('${destination.path}/note.txt').readAsString(), 'note');
+    expect(
+      await File('${destination.path}/nested/inner.txt').readAsString(),
+      'inner',
+    );
+    expect(File('${destination.path}/keep.txt').existsSync(), isTrue);
+    expect(
+      Directory(p.join(destination.path, p.basename(source.path))).existsSync(),
+      isFalse,
+    );
+
+    await _run(
+      source: source.path,
+      destination: destination.path,
+      mode: SyncMode.mirror,
+      scope: CopyScope.contents,
+    );
+    expect(File('${destination.path}/keep.txt').existsSync(), isFalse);
+    expect(await File('${destination.path}/note.txt').readAsString(), 'note');
+  });
 }
 
 String _linkTarget(String path) {
@@ -545,6 +589,7 @@ Future<void> _run({
   required String source,
   required String destination,
   required SyncMode mode,
+  CopyScope scope = CopyScope.folder,
   ConflictResolver? onConflict,
 }) =>
     SyncEngine(_quietLog()).run(
@@ -553,6 +598,7 @@ Future<void> _run({
           sourcePath: source,
           destinationPath: destination,
           mode: mode,
+          scope: scope,
         ),
       ],
       cancellation: CancellationToken(),

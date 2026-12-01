@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:copi/core/app.dart';
+import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/domain/sync_mode.dart';
 import 'package:copi/core/l10n/locale_resolution.dart';
 import 'package:copi/core/navigation/app_routes.dart';
@@ -185,10 +186,17 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('How to use'), findsOneWidget);
+    expect(find.text('What to copy'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('remembers the current pair'),
+      200,
+    );
     expect(find.textContaining('remembers the current pair'), findsOneWidget);
   });
 
-  testWidgets('changing the mode of a saved copy sticks', (tester) async {
+  testWidgets('changing the mode and placement of a saved copy sticks', (
+    tester,
+  ) async {
     await _pumpApp(
       tester,
       stored: {
@@ -204,7 +212,9 @@ void main() {
 
     expect(_radioSelected(tester, 'Match source'), isTrue);
     expect(_radioSelected(tester, 'New and changed'), isFalse);
+    expect(_radioSelected(tester, 'Copy the folder'), isTrue);
 
+    await tester.tap(find.text('Copy only the contents'));
     await tester.tap(find.text('New and changed'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Save'));
@@ -214,11 +224,19 @@ void main() {
 
     expect(_radioSelected(tester, 'New and changed'), isTrue);
     expect(_radioSelected(tester, 'Match source'), isFalse);
+    expect(_radioSelected(tester, 'Copy only the contents'), isTrue);
     final preferences = await SharedPreferences.getInstance();
-    final modes = decodePresets(
+    final pairs = decodePresets(
       preferences.getString(presetsStorageKey),
-    ).single.pairs.map((pair) => pair.mode);
-    expect(modes, [SyncMode.additive, SyncMode.additive]);
+    ).single.pairs;
+    expect(pairs.map((pair) => pair.mode), [
+      SyncMode.additive,
+      SyncMode.additive,
+    ]);
+    expect(pairs.map((pair) => pair.scope), [
+      CopyScope.contents,
+      CopyScope.contents,
+    ]);
   });
 
   testWidgets('a failed copy offers the logs button', (tester) async {
@@ -303,5 +321,35 @@ void main() {
     expect(find.text('Настройки'), findsOneWidget);
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getString(localeStorageKey), 'ru');
+  });
+
+  testWidgets('a new copy can place the folder or only its contents', (
+    tester,
+  ) async {
+    await _pumpApp(tester);
+    await tester.tap(find.text('Copies'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Copy the folder'), findsOneWidget);
+    expect(find.text('Copy only the contents'), findsOneWidget);
+    expect(_radioSelected(tester, 'Copy the folder'), isTrue);
+    expect(
+      find.text(
+        'The folder is copied into the chosen place under its own name and then matches the source',
+      ),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Copy only the contents'));
+    await tester.pumpAndSettle();
+
+    expect(_radioSelected(tester, 'Copy only the contents'), isTrue);
+    expect(_radioSelected(tester, 'Copy the folder'), isFalse);
+    expect(
+      find.text(
+        'Only what is inside the folder is copied into the chosen place, and it then matches the source: extras there are removed',
+      ),
+      findsOneWidget,
+    );
   });
 }

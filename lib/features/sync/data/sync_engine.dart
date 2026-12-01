@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/logging/app_failure.dart';
 import 'package:copi/core/logging/app_log.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
@@ -179,7 +180,7 @@ class SyncEngine {
     }
   }
 
-  /// Папка источника ложится внутрь выбранного места под своим именем.
+  /// Источник ложится в выбранное место: папкой или только содержимым.
   SyncRequest _place(SyncRequest job) {
     try {
       final copyRoot = _copyRoot(job);
@@ -188,6 +189,7 @@ class SyncEngine {
         sourcePath: Directory(job.sourcePath).resolveSymbolicLinksSync(),
         destinationPath: copyRoot,
         mode: job.mode,
+        scope: job.scope,
       );
     } on FileSystemException catch (error, stackTrace) {
       _log.abort(
@@ -202,7 +204,11 @@ class SyncEngine {
   String _copyRoot(SyncRequest job) {
     final source = Directory(job.sourcePath).resolveSymbolicLinksSync();
     final parent = Directory(job.destinationPath).resolveSymbolicLinksSync();
-    return p.join(parent, p.basename(source));
+    return copyDestination(
+      sourcePath: source,
+      destinationPath: parent,
+      scope: job.scope,
+    );
   }
 
   SyncTree _scan(String root, {required bool source}) {

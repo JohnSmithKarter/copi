@@ -190,11 +190,23 @@ class Translations$presets$en {
 	/// en: 'New and changed'
 	String get additive => 'New and changed';
 
+	/// en: 'Copy the folder'
+	String get copyFolder => 'Copy the folder';
+
+	/// en: 'Copy only the contents'
+	String get copyContents => 'Copy only the contents';
+
 	/// en: 'The folder is copied into the chosen place under its own name and then matches the source'
 	String get mirrorHint => 'The folder is copied into the chosen place under its own name and then matches the source';
 
 	/// en: 'The folder is copied into the chosen place under its own name. New and changed files are added there, older files stay'
 	String get additiveHint => 'The folder is copied into the chosen place under its own name. New and changed files are added there, older files stay';
+
+	/// en: 'Only what is inside the folder is copied into the chosen place, and it then matches the source: extras there are removed'
+	String get contentsMirrorHint => 'Only what is inside the folder is copied into the chosen place, and it then matches the source: extras there are removed';
+
+	/// en: 'Only what is inside the folder is copied into the chosen place. New and changed files are added, older files stay'
+	String get contentsAdditiveHint => 'Only what is inside the folder is copied into the chosen place. New and changed files are added, older files stay';
 
 	/// en: 'Choose a folder on each side'
 	String get needBoth => 'Choose a folder on each side';
@@ -306,8 +318,8 @@ class Translations$about$en {
 	/// en: 'What it does'
 	String get canTitle => 'What it does';
 
-	/// en: 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.'
-	String get can => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.';
+	/// en: 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.'
+	String get can => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.';
 
 	/// en: 'Limits'
 	String get limitsTitle => 'Limits';
@@ -387,14 +399,20 @@ class Translations$presets$help$en {
 	/// en: 'From and to'
 	String get chooseTitle => 'From and to';
 
-	/// en: 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice. The folder is copied into the chosen place under its own name.'
-	String get choose => 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice. The folder is copied into the chosen place under its own name.';
+	/// en: 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice.'
+	String get choose => 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice.';
+
+	/// en: 'What to copy'
+	String get scopeTitle => 'What to copy';
+
+	/// en: 'Copy the folder puts that folder into the chosen place under its own name. Copy only the contents moves what is inside, without that folder. The choice applies to the whole copy.'
+	String get scope => 'Copy the folder puts that folder into the chosen place under its own name. Copy only the contents moves what is inside, without that folder. The choice applies to the whole copy.';
 
 	/// en: 'Mode'
 	String get modeTitle => 'Mode';
 
-	/// en: 'Match source makes the copied folder the same as the source and removes extras inside it. New and changed adds new and changed files and leaves older files in place.'
-	String get mode => 'Match source makes the copied folder the same as the source and removes extras inside it. New and changed adds new and changed files and leaves older files in place.';
+	/// en: 'Match source makes the copy the same as the source and removes extras where it lands. New and changed adds new and changed files and leaves older files in place.'
+	String get mode => 'Match source makes the copy the same as the source and removes extras where it lands. New and changed adds new and changed files and leaves older files in place.';
 
 	/// en: 'Several folders'
 	String get moreTitle => 'Several folders';
@@ -458,8 +476,12 @@ extension on Translations {
 			'presets.mode' => 'Mode',
 			'presets.mirror' => 'Match source',
 			'presets.additive' => 'New and changed',
+			'presets.copyFolder' => 'Copy the folder',
+			'presets.copyContents' => 'Copy only the contents',
 			'presets.mirrorHint' => 'The folder is copied into the chosen place under its own name and then matches the source',
 			'presets.additiveHint' => 'The folder is copied into the chosen place under its own name. New and changed files are added there, older files stay',
+			'presets.contentsMirrorHint' => 'Only what is inside the folder is copied into the chosen place, and it then matches the source: extras there are removed',
+			'presets.contentsAdditiveHint' => 'Only what is inside the folder is copied into the chosen place. New and changed files are added, older files stay',
 			'presets.needBoth' => 'Choose a folder on each side',
 			'presets.needSource' => 'Choose the folder to copy on the left',
 			'presets.needDestination' => 'Choose the folder or disk to put it in on the right',
@@ -471,9 +493,11 @@ extension on Translations {
 			'presets.cancel' => 'Cancel',
 			'presets.help.title' => 'How to use',
 			'presets.help.chooseTitle' => 'From and to',
-			'presets.help.choose' => 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice. The folder is copied into the chosen place under its own name.',
+			'presets.help.choose' => 'On the left, choose the folder to copy. On the right, choose the folder or disk to put it in. Tap a name to select the folder. The arrow only opens it. Tap the same row again, or the cross on the chip, to clear the choice.',
+			'presets.help.scopeTitle' => 'What to copy',
+			'presets.help.scope' => 'Copy the folder puts that folder into the chosen place under its own name. Copy only the contents moves what is inside, without that folder. The choice applies to the whole copy.',
 			'presets.help.modeTitle' => 'Mode',
-			'presets.help.mode' => 'Match source makes the copied folder the same as the source and removes extras inside it. New and changed adds new and changed files and leaves older files in place.',
+			'presets.help.mode' => 'Match source makes the copy the same as the source and removes extras where it lands. New and changed adds new and changed files and leaves older files in place.',
 			'presets.help.moreTitle' => 'Several folders',
 			'presets.help.more' => 'Another folder remembers the current pair and clears the choice so you can pick the next one. Every pair is saved under one name and runs together. With a single folder you can skip that button: Save takes whatever is selected now.',
 			'presets.help.sameNameTitle' => 'Same names',
@@ -499,7 +523,7 @@ extension on Translations {
 			'about.goalTitle' => 'Why it exists',
 			'about.goal' => 'copi copies local folders onto another disk for you. Choose the folders you usually drag by hand, save a copy, and run it again next time.',
 			'about.canTitle' => 'What it does',
-			'about.can' => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.',
+			'about.can' => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.',
 			'about.limitsTitle' => 'Limits',
 			'about.limits' => 'A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.',
 			'logs.title' => 'Logs',

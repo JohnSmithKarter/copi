@@ -91,6 +91,7 @@ class SyncController extends Notifier<SyncProgress?> {
             sourcePath: source,
             destinationPath: destination,
             mode: pair.mode,
+            scope: pair.scope,
           ),
         );
       }

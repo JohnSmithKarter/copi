@@ -4,7 +4,7 @@ import 'package:copi/core/presentation/surface_card.dart';
 import 'package:copi/core/presentation/window_bar.dart';
 import 'package:flutter/cupertino.dart';
 
-/// Как выбрать папки, чем отличаются режимы и зачем «Ещё папка».
+/// Как выбрать папки, что переносить, чем отличаются режимы и зачем «Ещё папка».
 class PresetHelpPage extends StatelessWidget {
   const PresetHelpPage({super.key});
 
@@ -20,6 +20,8 @@ class PresetHelpPage extends StatelessWidget {
           padding: AppPadding.page,
           children: [
             _Block(title: help.chooseTitle, body: help.choose),
+            AppGap.h12,
+            _Block(title: help.scopeTitle, body: help.scope),
             AppGap.h12,
             _Block(title: help.modeTitle, body: help.mode),
             AppGap.h12,
