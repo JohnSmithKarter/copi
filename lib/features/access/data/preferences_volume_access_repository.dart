@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const volumeBookmarksKey = 'volume_bookmarks';
 
-/// JSON-карта путь тома → закладка.
+/// JSON-карта ключ тома → закладка. Ключ — `uuid:<идентификатор тома>`, а у
+/// томов без идентификатора и в старых записях — путь монтирования.
 class PreferencesVolumeAccessRepository {
   const PreferencesVolumeAccessRepository(this._preferences);
 
@@ -13,10 +14,13 @@ class PreferencesVolumeAccessRepository {
   Map<String, String> read() =>
       decodeVolumeBookmarks(_preferences.getString(volumeBookmarksKey));
 
-  Future<void> save(String mountPath, String bookmark) async {
-    final stored = read()..[mountPath] = bookmark;
-    await _preferences.setString(volumeBookmarksKey, jsonEncode(stored));
+  Future<void> save(String key, String bookmark) async {
+    final stored = read()..[key] = bookmark;
+    await replaceAll(stored);
   }
+
+  Future<void> replaceAll(Map<String, String> stored) =>
+      _preferences.setString(volumeBookmarksKey, jsonEncode(stored));
 }
 
 Map<String, String> decodeVolumeBookmarks(String? raw) {

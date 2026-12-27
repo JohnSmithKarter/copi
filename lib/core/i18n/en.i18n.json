@@ -18,8 +18,9 @@
     "title": "Settings",
     "accent": "Accent",
     "language": "Language",
-    "files": "Files",
+    "files": "Files and logs",
     "showHidden": "Show hidden files",
+    "hideLogPaths": "Hide paths in log files",
     "russian": "Русский",
     "english": "English",
     "permissions": "Folders",
@@ -48,6 +49,8 @@
     "mode": "Mode",
     "mirror": "Match source",
     "additive": "New and changed",
+    "deepCheck": "Compare contents by hash",
+    "deepCheckHint": "Slower: reads every file in the source and the copy. Finds edits that kept the size and date, and damage on the disk.",
     "copyFolder": "Copy the folder",
     "copyContents": "Copy only the contents",
     "mirrorHint": "The folder is copied into the chosen place under its own name and then matches the source",
@@ -79,15 +82,26 @@
   },
   "compare": {
     "title": "Compare",
+    "checking": "Comparing files: {percent}%",
+    "pairOf": "Pair {n} of {total}",
     "added": "New",
     "changed": "Changed",
     "removed": "Removed",
     "empty": "No differences",
-    "kept": "New and changed leaves these files in place when you run the copy."
+    "kept": "New and changed leaves these files in place when you run the copy.",
+    "noCopy": "There is no copy of this folder on the disk yet, so everything in the source counts as new."
   },
   "sync": {
     "title": "Sync",
     "scanning": "Looking through folders",
+    "checking": "Checking contents",
+    "openingFolders": "Opening folders",
+    "readingSource": "Reading the source",
+    "readingDestination": "Reading the copy",
+    "planning": "Preparing the plan",
+    "verifying": "Verifying the copy",
+    "found": "Found: {count}",
+    "finishing": "Finishing up…",
     "copying": "Copying",
     "deleting": "Removing extra files",
     "done": "Done",
@@ -97,12 +111,19 @@
     "close": "Close",
     "now": "Now",
     "progress": "{done} of {total}",
+    "remaining": "About {time} left",
+    "hoursShort": "{n} h",
+    "minutesShort": "{n} min",
+    "secondsShort": "{n} s",
     "conflictTitle": "Same name",
     "conflictBody": "“{name}” is already on the disk.",
     "conflictReplace": "Replace",
     "conflictKeepBoth": "Keep both",
     "conflictSkip": "Skip",
-    "conflictApplyToAll": "Apply to all"
+    "conflictApplyToAll": "Apply to all",
+    "deleteTitle": "Remove extra files?",
+    "deleteBody": "Files that are not in the source: {count}. They will be removed from “{path}”.",
+    "deleteConfirm": "Remove and copy"
   },
   "about": {
     "title": "About",
@@ -111,16 +132,18 @@
     "canTitle": "What it does",
     "can": "It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. Before a run, compare shows new, changed, and removed files. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.",
     "limitsTitle": "Limits",
-    "limits": "A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet."
+    "limits": "A file counts as the same when its size and date match. Contents are compared by hash only if you turn that on for the copy. Every written file is checked against the source after copying. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet."
   },
   "logs": {
-    "title": "Logs"
+    "title": "Logs",
+    "showFile": "Show the log file in Finder"
   },
   "errors": {
     "destinationUnavailable": "The destination disk is unavailable. Nothing was deleted.",
     "sameLocation": "Source and destination are the same folder.",
     "accessDenied": "A folder could not be opened. Nothing was copied.",
     "fileFailed": "A file could not be handled. What was already done stays on the disk.",
+    "verificationFailed": "A copied file did not match the source. The bad copy was removed, what was already done stays on the disk.",
     "bookmark": "The folder permission could not be saved."
   }
 }

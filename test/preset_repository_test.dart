@@ -13,6 +13,7 @@ void main() {
     const preset = Preset(
       id: '1',
       name: 'Monthly',
+      deepCheck: true,
       pairs: [
         PresetPair(
           id: 'pair',
@@ -31,6 +32,7 @@ void main() {
 
     expect(loaded, hasLength(1));
     expect(loaded.single.name, 'Monthly');
+    expect(loaded.single.deepCheck, isTrue);
     expect(loaded.single.pairs.single.mode, SyncMode.mirror);
     expect(loaded.single.pairs.single.scope, CopyScope.contents);
     expect(loaded.single.pairs.single.sourceBookmark, 'source-bookmark');
@@ -48,5 +50,6 @@ void main() {
 
     expect(loaded.single.pairs.single.scope, CopyScope.folder);
     expect(loaded.single.pairs.single.mode, SyncMode.additive);
+    expect(loaded.single.deepCheck, isFalse);
   });
 }

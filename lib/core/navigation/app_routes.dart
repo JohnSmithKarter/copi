@@ -12,35 +12,35 @@ import 'package:flutter/widgets.dart';
 
 /// Настройки.
 Future<void> openSettings(BuildContext context) => Navigator.of(context).push(
-      MacosPageRoute<void>(
-        settings: const RouteSettings(name: 'settings'),
-        builder: (context) => const SettingsPage(),
-      ),
-    );
+  MacosPageRoute<void>(
+    settings: const RouteSettings(name: 'settings'),
+    builder: (context) => const SettingsPage(),
+  ),
+);
 
 /// Логи текущей сессии.
 Future<void> openLogs(BuildContext context) => Navigator.of(context).push(
-      MacosPageRoute<void>(
-        settings: const RouteSettings(name: 'logs'),
-        builder: (context) => const LogsPage(),
-      ),
-    );
+  MacosPageRoute<void>(
+    settings: const RouteSettings(name: 'logs'),
+    builder: (context) => const LogsPage(),
+  ),
+);
 
 /// Экран о приложении.
 Future<void> openAbout(BuildContext context) => Navigator.of(context).push(
-      MacosPageRoute<void>(
-        settings: const RouteSettings(name: 'about'),
-        builder: (context) => const AboutPage(),
-      ),
-    );
+  MacosPageRoute<void>(
+    settings: const RouteSettings(name: 'about'),
+    builder: (context) => const AboutPage(),
+  ),
+);
 
 /// Список пресетов.
 Future<void> openPresetList(BuildContext context) => Navigator.of(context).push(
-      MacosPageRoute<void>(
-        settings: const RouteSettings(name: 'presets'),
-        builder: (context) => const PresetListPage(),
-      ),
-    );
+  MacosPageRoute<void>(
+    settings: const RouteSettings(name: 'presets'),
+    builder: (context) => const PresetListPage(),
+  ),
+);
 
 /// Редактор нового или существующего пресета.
 Future<void> openPresetEditor(BuildContext context, {Preset? preset}) =>
@@ -53,11 +53,11 @@ Future<void> openPresetEditor(BuildContext context, {Preset? preset}) =>
 
 /// Как пользоваться экраном новой копии.
 Future<void> openPresetHelp(BuildContext context) => Navigator.of(context).push(
-      MacosPageRoute<void>(
-        settings: const RouteSettings(name: 'preset-help'),
-        builder: (context) => const PresetHelpPage(),
-      ),
-    );
+  MacosPageRoute<void>(
+    settings: const RouteSettings(name: 'preset-help'),
+    builder: (context) => const PresetHelpPage(),
+  ),
+);
 
 /// Сравнение папок пресета без записи на диск.
 Future<void> openCompare(BuildContext context, {required String presetId}) =>

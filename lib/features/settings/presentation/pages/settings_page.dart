@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:copi/core/i18n/strings.g.dart';
 import 'package:copi/core/l10n/locale_controller.dart';
 import 'package:copi/core/logging/app_failure.dart';
+import 'package:copi/core/logging/talker_provider.dart';
 import 'package:copi/core/navigation/app_routes.dart';
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/macos_button.dart';
@@ -18,7 +19,7 @@ import 'package:copi/features/access/presentation/folder_access_provider.dart';
 import 'package:copi/features/access/presentation/volume_access_provider.dart';
 import 'package:copi/features/home/presentation/hidden_files_provider.dart';
 import 'package:copi/features/home/presentation/widgets/folder_browser.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -59,7 +60,13 @@ class SettingsPage extends ConsumerWidget {
             AppGap.h12,
             _SettingsCard(
               title: translations.settings.files,
-              child: const _HiddenFilesSwitch(),
+              child: const Column(
+                children: [
+                  _HiddenFilesSwitch(),
+                  AppGap.h12,
+                  _HideLogPathsSwitch(),
+                ],
+              ),
             ),
             AppGap.h12,
             _SettingsCard(
@@ -91,9 +98,8 @@ class _AccentPicker extends ConsumerWidget {
         for (final accent in AppAccent.values)
           GestureDetector(
             key: ValueKey(accent),
-            onTap: () => unawaited(
-              ref.read(accentProvider.notifier).setAccent(accent),
-            ),
+            onTap: () =>
+                unawaited(ref.read(accentProvider.notifier).setAccent(accent)),
             child: AnimatedScale(
               scale: selected == accent ? 1 : 0.88,
               duration: const Duration(milliseconds: 180),
@@ -162,6 +168,29 @@ class _HiddenFilesSwitch extends ConsumerWidget {
   }
 }
 
+class _HideLogPathsSwitch extends ConsumerWidget {
+  const _HideLogPathsSwitch();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final hidden = ref.watch(hideLogPathsProvider);
+    final label = context.t.settings.hideLogPaths;
+    return Row(
+      children: [
+        Expanded(child: Text(label)),
+        AppGap.w12,
+        MacosSwitch(
+          value: hidden,
+          semanticLabel: label,
+          onChanged: (value) => unawaited(
+            ref.read(hideLogPathsProvider.notifier).setHidden(value),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
 class _PermissionList extends ConsumerWidget {
   const _PermissionList();
 
@@ -173,7 +202,8 @@ class _PermissionList extends ConsumerWidget {
       loading: () => const CupertinoActivityIndicator(),
       error: (error, _) => Text('$error'),
       data: (roots) {
-        final disks = ref.watch(mountedVolumesProvider).asData?.value ??
+        final disks =
+            ref.watch(mountedVolumesProvider).asData?.value ??
             const <VolumeAccess>[];
         return Column(
           children: [
@@ -182,9 +212,7 @@ class _PermissionList extends ConsumerWidget {
                 padding: AppPadding.bottom8,
                 child: Row(
                   children: [
-                    Expanded(
-                      child: Text(rootLabel(translations, root.id)),
-                    ),
+                    Expanded(child: Text(rootLabel(translations, root.id))),
                     Text(
                       root.hasAccess
                           ? translations.settings.granted
@@ -199,9 +227,8 @@ class _PermissionList extends ConsumerWidget {
                       AppGap.w8,
                       MacosButton(
                         label: translations.home.allow,
-                        onPressed: () => unawaited(
-                          _grantFolder(context, ref, root.id),
-                        ),
+                        onPressed: () =>
+                            unawaited(_grantFolder(context, ref, root.id)),
                       ),
                     ],
                   ],
@@ -227,9 +254,8 @@ class _PermissionList extends ConsumerWidget {
                       AppGap.w8,
                       MacosButton(
                         label: translations.home.allow,
-                        onPressed: () => unawaited(
-                          _grantDisk(context, ref, disk.mountPath),
-                        ),
+                        onPressed: () =>
+                            unawaited(_grantDisk(context, ref, disk.mountPath)),
                       ),
                     ],
                   ],
@@ -318,15 +344,11 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _SectionTitle(title),
-            AppGap.h12,
-            child,
-          ],
-        ),
-      );
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [_SectionTitle(title), AppGap.h12, child],
+    ),
+  );
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -336,10 +358,10 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(
-        text,
-        style: TextStyle(
-          fontSize: 13,
-          color: CupertinoColors.secondaryLabel.resolveFrom(context),
-        ),
-      );
+    text,
+    style: TextStyle(
+      fontSize: 13,
+      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+    ),
+  );
 }

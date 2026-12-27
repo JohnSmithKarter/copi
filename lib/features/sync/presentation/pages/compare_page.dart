@@ -7,16 +7,17 @@ import 'package:copi/core/logging/talker_provider.dart';
 import 'package:copi/core/navigation/app_routes.dart';
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/macos_button.dart';
+import 'package:copi/core/presentation/progress_strip.dart';
 import 'package:copi/core/presentation/surface_card.dart';
 import 'package:copi/core/presentation/window_bar.dart';
 import 'package:copi/features/access/presentation/folder_access_provider.dart';
 import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/presentation/preset_providers.dart';
 import 'package:copi/features/sync/data/folder_compare.dart';
+import 'package:copi/features/sync/domain/compare_progress.dart';
 import 'package:copi/features/sync/domain/folder_difference.dart';
 import 'package:copi/features/sync/domain/sync_request.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Новые, изменённые и удалённые файлы копии. На диск ничего не пишется.
@@ -31,6 +32,7 @@ class ComparePage extends ConsumerStatefulWidget {
 
 class _ComparePageState extends ConsumerState<ComparePage> {
   var _loading = true;
+  CompareProgress? _progress;
   String? _errorCode;
   List<_PairRow> _rows = const [];
 
@@ -61,21 +63,21 @@ class _ComparePageState extends ConsumerState<ComparePage> {
       ),
       child: SafeArea(
         child: _loading
-            ? _Loading(label: translations.sync.scanning)
+            ? _Loading(progress: _progress)
             : _errorCode != null
-                ? Padding(
-                    padding: AppPadding.page,
-                    child: Text(
-                      _errorLabel(translations, _errorCode),
-                      style: TextStyle(
-                        color: CupertinoColors.systemRed.resolveFrom(context),
-                      ),
-                    ),
-                  )
-                : Padding(
-                    padding: AppPadding.page,
-                    child: _Columns(rows: _rows),
+            ? Padding(
+                padding: AppPadding.page,
+                child: Text(
+                  _errorLabel(translations, _errorCode),
+                  style: TextStyle(
+                    color: CupertinoColors.systemRed.resolveFrom(context),
                   ),
+                ),
+              )
+            : Padding(
+                padding: AppPadding.page,
+                child: _Columns(rows: _rows),
+              ),
       ),
     );
   }
@@ -106,7 +108,10 @@ class _ComparePageState extends ConsumerState<ComparePage> {
     try {
       final jobs = <SyncRequest>[];
       for (final pair in selected.pairs) {
-        log.info('Compare ${pair.sourceLabel} -> ${pair.destinationLabel}');
+        log.info(
+          'Compare ${log.path(pair.sourceLabel)} -> '
+          '${log.path(pair.destinationLabel)}',
+        );
         final source = await gateway.startAccess(pair.sourceBookmark);
         final destination = await gateway.startAccess(pair.destinationBookmark);
         opened
@@ -129,12 +134,24 @@ class _ComparePageState extends ConsumerState<ComparePage> {
             'scope': job.scope.name,
           },
       ];
-      final raw = await compute(comparePayload, payload);
+      final raw = await compareInBackground(
+        payload,
+        onProgress: (progress) {
+          if (mounted) {
+            setState(() => _progress = progress);
+          }
+        },
+        isCancelled: () => !mounted,
+      );
+      if (raw == null || !mounted) {
+        return;
+      }
       final failure = raw['error'];
       if (failure is String) {
         throw AppFailure(AppFailureCode.values.byName(failure));
       }
       final differences = _decodePairs(raw['pairs']);
+      final roots = _decodeRoots(raw['roots']);
       log.info('Compare finished');
       if (!mounted) {
         return;
@@ -143,8 +160,9 @@ class _ComparePageState extends ConsumerState<ComparePage> {
         _rows = [
           for (var index = 0; index < selected.pairs.length; index++)
             _PairRow(
-              sourceLabel: jobs[index].sourcePath,
-              destinationLabel: jobs[index].destinationPath,
+              sourceLabel: roots[index].source,
+              destinationLabel: roots[index].destination,
+              destinationExists: roots[index].exists,
               mode: selected.pairs[index].mode,
               differences: differences[index],
             ),
@@ -194,33 +212,83 @@ class _PairRow {
     required this.destinationLabel,
     required this.mode,
     required this.differences,
+    this.destinationExists = true,
   });
 
   final String sourceLabel;
   final String destinationLabel;
   final SyncMode mode;
   final List<FolderDifference> differences;
+
+  /// `false`, если на диске ещё нет места, куда запуск положил бы копию.
+  final bool destinationExists;
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading({required this.label});
+  const _Loading({required this.progress});
 
-  final String label;
+  final CompareProgress? progress;
 
   @override
-  Widget build(BuildContext context) => Center(
+  Widget build(BuildContext context) {
+    final translations = context.t;
+    final progress = this.progress;
+    final fraction = progress?.fraction;
+    final secondary = TextStyle(
+      color: CupertinoColors.secondaryLabel.resolveFrom(context),
+    );
+    final String title;
+    final String detail;
+    switch (progress?.stage) {
+      case CompareStage.readingSource:
+        title = translations.sync.readingSource;
+        detail = translations.sync.found(count: progress!.seen);
+      case CompareStage.readingCopy:
+        title = translations.sync.readingDestination;
+        detail = translations.sync.found(count: progress!.seen);
+      case CompareStage.comparing:
+        title = translations.compare.checking(
+          percent: ((fraction ?? 0) * 100).floor(),
+        );
+        detail = progress!.totalFiles == 0
+            ? ''
+            : translations.sync.progress(
+                done: progress.doneFiles,
+                total: progress.totalFiles,
+              );
+      case null:
+        title = translations.sync.openingFolders;
+        detail = '';
+    }
+    final several = (progress?.pairs ?? 1) > 1;
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 360),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CupertinoActivityIndicator(
-              radius: 16,
+            Text(title, textAlign: TextAlign.center),
+            AppGap.h12,
+            ProgressStrip(
+              fraction: fraction ?? 0,
+              indeterminate: fraction == null,
               color: CupertinoTheme.of(context).primaryColor,
             ),
             AppGap.h12,
-            Text(label),
+            Text(detail, style: secondary),
+            if (several)
+              Text(
+                translations.compare.pairOf(
+                  n: progress!.pair + 1,
+                  total: progress.pairs,
+                ),
+                style: secondary,
+              ),
           ],
         ),
-      );
+      ),
+    );
+  }
 }
 
 class _Columns extends StatelessWidget {
@@ -244,6 +312,15 @@ class _Columns extends StatelessWidget {
           Text(
             _pairTitle(rows.first),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          ),
+          AppGap.h12,
+        ],
+        if (rows.any((row) => !row.destinationExists)) ...[
+          Text(
+            compare.noCopy,
+            style: TextStyle(
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
           ),
           AppGap.h12,
         ],
@@ -443,16 +520,32 @@ class _DiffColumnState extends State<_DiffColumn> {
       return viewport;
     }
     final painter = TextPainter(
-      text: TextSpan(
-        text: longest,
-        style: DefaultTextStyle.of(context).style,
-      ),
+      text: TextSpan(text: longest, style: DefaultTextStyle.of(context).style),
       textDirection: Directionality.of(context),
       maxLines: 1,
     )..layout();
     final full = painter.width + AppSpace.s16;
     return full > viewport ? full : viewport;
   }
+}
+
+typedef _Roots = ({String source, String destination, bool exists});
+
+List<_Roots> _decodeRoots(Object? raw) {
+  if (raw is! List) {
+    throw const AppFailure(AppFailureCode.unexpected);
+  }
+  return [
+    for (final item in raw)
+      if (item is List && item.length == 3)
+        (
+          source: item[0] as String,
+          destination: item[1] as String,
+          exists: item[2] == '1',
+        )
+      else
+        throw const AppFailure(AppFailureCode.unexpected),
+  ];
 }
 
 List<List<FolderDifference>> _decodePairs(Object? raw) {
@@ -483,8 +576,8 @@ FolderDifference _decodeLine(String line) {
 }
 
 String _errorLabel(Translations translations, String? code) => switch (code) {
-      'destinationUnavailable' => translations.errors.destinationUnavailable,
-      'sameLocation' => translations.errors.sameLocation,
-      'accessDenied' || 'bookmark' => translations.errors.accessDenied,
-      _ => translations.sync.error,
-    };
+  'destinationUnavailable' => translations.errors.destinationUnavailable,
+  'sameLocation' => translations.errors.sameLocation,
+  'accessDenied' || 'bookmark' => translations.errors.accessDenied,
+  _ => translations.sync.error,
+};

@@ -11,9 +11,11 @@ import 'package:copi/core/theme/accent_provider.dart';
 import 'package:copi/core/theme/app_theme.dart';
 import 'package:copi/features/home/presentation/directory_providers.dart';
 import 'package:copi/features/home/presentation/pages/home_page.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The main application class.
 class CopiApp extends ConsumerStatefulWidget {

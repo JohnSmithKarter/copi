@@ -1,6 +1,6 @@
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/apple_icon.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 const macosButtonSize = 32.0;
 
@@ -20,9 +20,9 @@ class MacosButton extends StatelessWidget {
     this.minWidth = 0,
     super.key,
   }) : assert(
-          label != null || symbol != null,
-          'A button needs a label or a symbol',
-        );
+         label != null || symbol != null,
+         'A button needs a label or a symbol',
+       );
 
   final VoidCallback onPressed;
   final String? label;
@@ -45,8 +45,9 @@ class MacosButton extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-          borderRadius:
-              const BorderRadius.all(Radius.circular(macosButtonSize)),
+          borderRadius: const BorderRadius.all(
+            Radius.circular(macosButtonSize),
+          ),
           border: Border.all(
             color: CupertinoColors.separator.resolveFrom(context),
           ),

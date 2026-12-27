@@ -48,8 +48,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.ico' ||
     '.raw' ||
     '.dng' ||
-    '.avif' =>
-      FileKind.image,
+    '.avif' => FileKind.image,
     '.mp4' ||
     '.mov' ||
     '.mkv' ||
@@ -57,8 +56,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.webm' ||
     '.m4v' ||
     '.mpg' ||
-    '.mpeg' =>
-      FileKind.video,
+    '.mpeg' => FileKind.video,
     '.mp3' ||
     '.m4a' ||
     '.wav' ||
@@ -67,8 +65,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.aiff' ||
     '.aif' ||
     '.ogg' ||
-    '.opus' =>
-      FileKind.audio,
+    '.opus' => FileKind.audio,
     '.txt' || '.md' || '.log' || '.rst' || '.tex' => FileKind.text,
     '.pdf' || '.doc' || '.docx' || '.rtf' || '.odt' => FileKind.document,
     '.xls' || '.xlsx' || '.csv' || '.tsv' || '.ods' => FileKind.spreadsheet,
@@ -80,8 +77,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.gz' ||
     '.tgz' ||
     '.bz2' ||
-    '.xz' =>
-      FileKind.archive,
+    '.xz' => FileKind.archive,
     '.dart' ||
     '.swift' ||
     '.kt' ||
@@ -114,8 +110,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.php' ||
     '.sql' ||
     '.plist' ||
-    '.toml' =>
-      FileKind.code,
+    '.toml' => FileKind.code,
     '.dmg' || '.iso' || '.img' || '.sparseimage' => FileKind.disk,
     '.ttf' || '.otf' || '.woff' || '.woff2' || '.ttc' => FileKind.font,
     '.psd' || '.ai' || '.fig' || '.xd' => FileKind.design,
@@ -124,8 +119,7 @@ FileKind fileKindForName(String name, {bool isDirectory = false}) {
     '.apk' ||
     '.ipa' ||
     '.pkg' ||
-    '.mpkg' =>
-      FileKind.application,
+    '.mpkg' => FileKind.application,
     _ => FileKind.other,
   };
 }

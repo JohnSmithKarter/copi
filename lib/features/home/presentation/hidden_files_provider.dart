@@ -7,8 +7,8 @@ const showHiddenFilesKey = 'show_hidden_files';
 /// Показывать ли в списке имена, которые начинаются с точки.
 final showHiddenFilesProvider =
     NotifierProvider<ShowHiddenFilesController, bool>(
-  ShowHiddenFilesController.new,
-);
+      ShowHiddenFilesController.new,
+    );
 
 /// Читает и сохраняет переключатель скрытых файлов. По умолчанию выключен.
 class ShowHiddenFilesController extends Notifier<bool> {
@@ -18,9 +18,8 @@ class ShowHiddenFilesController extends Notifier<bool> {
 
   Future<void> setShown(bool shown) async {
     state = shown;
-    await ref.read(sharedPreferencesProvider).setBool(
-          showHiddenFilesKey,
-          shown,
-        );
+    await ref
+        .read(sharedPreferencesProvider)
+        .setBool(showHiddenFilesKey, shown);
   }
 }

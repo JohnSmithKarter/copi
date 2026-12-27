@@ -8,7 +8,7 @@ import 'package:copi/core/presentation/surface_card.dart';
 import 'package:copi/core/presentation/window_bar.dart';
 import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/presentation/preset_providers.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Сохранённые пресеты и кнопка нового.
@@ -94,23 +94,20 @@ class _PresetCard extends ConsumerWidget {
             children: [
               MacosButton(
                 label: translations.run,
-                onPressed: () => unawaited(
-                  openSync(context, presetId: preset.id),
-                ),
+                onPressed: () =>
+                    unawaited(openSync(context, presetId: preset.id)),
               ),
               AppGap.w8,
               MacosButton(
                 label: translations.compare,
-                onPressed: () => unawaited(
-                  openCompare(context, presetId: preset.id),
-                ),
+                onPressed: () =>
+                    unawaited(openCompare(context, presetId: preset.id)),
               ),
               AppGap.w8,
               MacosButton(
                 label: translations.edit,
-                onPressed: () => unawaited(
-                  openPresetEditor(context, preset: preset),
-                ),
+                onPressed: () =>
+                    unawaited(openPresetEditor(context, preset: preset)),
               ),
               AppGap.w8,
               MacosButton(

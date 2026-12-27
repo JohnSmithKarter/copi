@@ -2,7 +2,7 @@ import 'package:copi/core/i18n/strings.g.dart';
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/surface_card.dart';
 import 'package:copi/core/presentation/window_bar.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// Как выбрать папки, что переносить, чем отличаются режимы и зачем «Ещё папка».
 class PresetHelpPage extends StatelessWidget {
@@ -12,9 +12,7 @@ class PresetHelpPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final help = context.t.presets.help;
     return CupertinoPageScaffold(
-      navigationBar: WindowBar(
-        title: Text(help.title),
-      ),
+      navigationBar: WindowBar(title: Text(help.title)),
       child: SafeArea(
         child: ListView(
           padding: AppPadding.page,
@@ -43,22 +41,22 @@ class _Block extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SurfaceCard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-            ),
-            AppGap.h8,
-            Text(
-              body,
-              style: TextStyle(
-                height: 1.35,
-                color: CupertinoColors.label.resolveFrom(context),
-              ),
-            ),
-          ],
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
         ),
-      );
+        AppGap.h8,
+        Text(
+          body,
+          style: TextStyle(
+            height: 1.35,
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
+      ],
+    ),
+  );
 }

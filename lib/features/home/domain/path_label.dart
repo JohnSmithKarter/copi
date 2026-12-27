@@ -3,10 +3,7 @@ import 'package:path/path.dart' as p;
 /// Путь для плашки: имя раздела и хвост внутри него.
 ///
 /// Если выбранный путь лежит в нескольких разделах, берётся самый длинный.
-String labeledPath({
-  required String path,
-  required Map<String, String> roots,
-}) {
+String labeledPath({required String path, required Map<String, String> roots}) {
   final normalized = p.normalize(path);
   String? label;
   var bestLength = -1;

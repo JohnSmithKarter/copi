@@ -38,9 +38,9 @@ class PreferencesPresetRepository implements PresetRepository {
   }
 
   Future<void> _write(List<Preset> presets) => _preferences.setString(
-        presetsStorageKey,
-        jsonEncode(presets.map(_encodePreset).toList()),
-      );
+    presetsStorageKey,
+    jsonEncode(presets.map(_encodePreset).toList()),
+  );
 }
 
 List<Preset> decodePresets(String? raw) {
@@ -65,20 +65,21 @@ List<Preset> decodePresets(String? raw) {
 }
 
 Map<String, Object?> _encodePreset(Preset preset) => {
-      'id': preset.id,
-      'name': preset.name,
-      'pairs': preset.pairs.map(_encodePair).toList(),
-    };
+  'id': preset.id,
+  'name': preset.name,
+  'pairs': preset.pairs.map(_encodePair).toList(),
+  'deepCheck': preset.deepCheck,
+};
 
 Map<String, Object?> _encodePair(PresetPair pair) => {
-      'id': pair.id,
-      'sourceBookmark': pair.sourceBookmark,
-      'destinationBookmark': pair.destinationBookmark,
-      'sourceLabel': pair.sourceLabel,
-      'destinationLabel': pair.destinationLabel,
-      'mode': pair.mode.name,
-      'scope': pair.scope.name,
-    };
+  'id': pair.id,
+  'sourceBookmark': pair.sourceBookmark,
+  'destinationBookmark': pair.destinationBookmark,
+  'sourceLabel': pair.sourceLabel,
+  'destinationLabel': pair.destinationLabel,
+  'mode': pair.mode.name,
+  'scope': pair.scope.name,
+};
 
 Preset? _decodePreset(Map<Object?, Object?> json) {
   final id = json['id'];
@@ -97,7 +98,12 @@ Preset? _decodePreset(Map<Object?, Object?> json) {
       pairs.add(pair);
     }
   }
-  return Preset(id: id, name: name, pairs: pairs);
+  return Preset(
+    id: id,
+    name: name,
+    pairs: pairs,
+    deepCheck: json['deepCheck'] == true,
+  );
 }
 
 PresetPair? _decodePair(Map<Object?, Object?> json) {

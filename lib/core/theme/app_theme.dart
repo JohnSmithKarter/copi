@@ -1,4 +1,4 @@
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 /// Системный шрифт macOS. Это San Francisco, которым рисуется сам интерфейс.
 const appleSystemFont = '.AppleSystemUIFont';
@@ -7,11 +7,11 @@ const appleSystemFont = '.AppleSystemUIFont';
 ///
 /// Фон экранов прозрачный: размытие рабочего стола рисует само окно macOS.
 CupertinoThemeData appTheme({required Color accent}) => CupertinoThemeData(
-      brightness: Brightness.dark,
-      primaryColor: accent,
-      scaffoldBackgroundColor: const Color(0x00000000),
-      textTheme: _appleTextTheme(accent),
-    );
+  brightness: Brightness.dark,
+  primaryColor: accent,
+  scaffoldBackgroundColor: const Color(0x00000000),
+  textTheme: _appleTextTheme(accent),
+);
 
 CupertinoTextThemeData _appleTextTheme(Color accent) {
   final base = CupertinoTextThemeData(primaryColor: accent);

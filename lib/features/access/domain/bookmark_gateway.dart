@@ -14,7 +14,10 @@ abstract interface class BookmarkGateway {
 
   Future<String> bookmarkForPath(String path);
 
-  Future<String> startAccess(String bookmark);
+  /// [quiet] для восстановления сохранённого доступа при старте: диск мог
+  /// переименоваться или пропасть, это ожидаемо, и ошибкой в лог не пишется
+  /// (вызывающий пишет предупреждение сам).
+  Future<String> startAccess(String bookmark, {bool quiet = false});
 
   Future<void> stopAccess(String bookmark);
 

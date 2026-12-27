@@ -42,10 +42,7 @@ void main() {
       ),
     ]);
 
-    expect(
-      visible.map((volume) => volume.name),
-      ['HP P600', 'HP P600 1'],
-    );
+    expect(visible.map((volume) => volume.name), ['HP P600', 'HP P600 1']);
   });
 
   test('an ejectable disk stays even when the system calls it internal', () {

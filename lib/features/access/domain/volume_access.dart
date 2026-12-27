@@ -39,6 +39,10 @@ List<VolumeCandidate> decodeMountedVolumes(Object? raw) {
         internalDisk: map['internal'] == true,
         ejectable: map['ejectable'] == true,
         removable: map['removable'] == true,
+        uuid: switch (map['uuid']) {
+          final String value when value.isNotEmpty => value,
+          _ => null,
+        },
       ),
     );
   }

@@ -1,7 +1,7 @@
 import 'package:copi/core/i18n/strings.g.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
 import 'package:copi/features/sync/presentation/conflict_dialog.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

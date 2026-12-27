@@ -8,12 +8,16 @@ class SyncRequest {
     required this.destinationPath,
     required this.mode,
     required this.scope,
+    this.deepCheck = false,
   });
 
   final String sourcePath;
   final String destinationPath;
   final SyncMode mode;
   final CopyScope scope;
+
+  /// Сверять по хешу и те файлы, у которых совпали размер и дата.
+  final bool deepCheck;
 }
 
 /// Отмена проверяется между файлами.

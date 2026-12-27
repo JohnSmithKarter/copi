@@ -9,11 +9,8 @@ const bookmarkChannelName = 'copi/bookmarks';
 
 /// Мост к AppDelegate: диалог выбора папки и security-scoped bookmark.
 class MethodChannelBookmarkGateway implements BookmarkGateway {
-  MethodChannelBookmarkGateway({
-    required AppLog log,
-    MethodChannel? channel,
-  })  : _log = log,
-        _channel = channel ?? const MethodChannel(bookmarkChannelName);
+  MethodChannelBookmarkGateway({required this._log, MethodChannel? channel})
+    : _channel = channel ?? const MethodChannel(bookmarkChannelName);
 
   final AppLog _log;
   final MethodChannel _channel;
@@ -29,7 +26,10 @@ class MethodChannelBookmarkGateway implements BookmarkGateway {
 
   @override
   Future<PickedFolder?> pickFolder({String? directory}) async {
-    _log.info('Open folder panel${directory == null ? '' : ': $directory'}');
+    _log.info(
+      'Open folder panel'
+      '${directory == null ? '' : ': ${_log.path(directory)}'}',
+    );
     final Object? result = await _invoke('pickFolder', {
       'directory': directory,
     });
@@ -38,27 +38,23 @@ class MethodChannelBookmarkGateway implements BookmarkGateway {
       return null;
     }
     if (result is! Map) {
-      _log.abort(
-        AppFailureCode.bookmark,
-        message: 'unexpected picker result',
-      );
+      _log.abort(AppFailureCode.bookmark, message: 'unexpected picker result');
     }
     final map = Map<Object?, Object?>.from(result);
     final path = map['path'];
     final bookmark = map['bookmark'];
     if (path is! String || bookmark is! String) {
-      _log.abort(
-        AppFailureCode.bookmark,
-        message: 'unexpected picker result',
-      );
+      _log.abort(AppFailureCode.bookmark, message: 'unexpected picker result');
     }
-    _log.info('Folder selected: $path');
+    _log.info('Folder selected: ${_log.path(path)}');
     return PickedFolder(path: path, bookmark: bookmark);
   }
 
   @override
-  Future<String> startAccess(String bookmark) async {
-    final path = await _invoke('startAccess', {'bookmark': bookmark});
+  Future<String> startAccess(String bookmark, {bool quiet = false}) async {
+    final path = await _invoke('startAccess', {
+      'bookmark': bookmark,
+    }, quiet: quiet);
     if (path is! String || path.isEmpty) {
       _log.abort(AppFailureCode.bookmark, message: 'access was not granted');
     }
@@ -90,12 +86,23 @@ class MethodChannelBookmarkGateway implements BookmarkGateway {
     }
   }
 
-  Future<Object?> _invoke(String method, Map<String, Object?> arguments) async {
+  Future<Object?> _invoke(
+    String method,
+    Map<String, Object?> arguments, {
+    bool quiet = false,
+  }) async {
     try {
       return await _channel.invokeMethod<Object?>(method, arguments);
     } on PlatformException catch (error, stackTrace) {
       final details = error.details;
       final detailText = details == null ? '' : ' ($details)';
+      if (quiet) {
+        throw AppFailure(
+          AppFailureCode.bookmark,
+          message: '${error.code}: ${error.message ?? method}$detailText',
+          cause: error,
+        );
+      }
       _log.abort(
         AppFailureCode.bookmark,
         message: '${error.code}: ${error.message ?? method}$detailText',

@@ -101,11 +101,14 @@ class Translations$settings$en {
 	/// en: 'Language'
 	String get language => 'Language';
 
-	/// en: 'Files'
-	String get files => 'Files';
+	/// en: 'Files and logs'
+	String get files => 'Files and logs';
 
 	/// en: 'Show hidden files'
 	String get showHidden => 'Show hidden files';
+
+	/// en: 'Hide paths in log files'
+	String get hideLogPaths => 'Hide paths in log files';
 
 	/// en: 'Русский'
 	String get russian => 'Русский';
@@ -194,6 +197,12 @@ class Translations$presets$en {
 	/// en: 'New and changed'
 	String get additive => 'New and changed';
 
+	/// en: 'Compare contents by hash'
+	String get deepCheck => 'Compare contents by hash';
+
+	/// en: 'Slower: reads every file in the source and the copy. Finds edits that kept the size and date, and damage on the disk.'
+	String get deepCheckHint => 'Slower: reads every file in the source and the copy. Finds edits that kept the size and date, and damage on the disk.';
+
 	/// en: 'Copy the folder'
 	String get copyFolder => 'Copy the folder';
 
@@ -253,6 +262,12 @@ class Translations$compare$en {
 	/// en: 'Compare'
 	String get title => 'Compare';
 
+	/// en: 'Comparing files: {percent}%'
+	String checking({required Object percent}) => 'Comparing files: ${percent}%';
+
+	/// en: 'Pair {n} of {total}'
+	String pairOf({required Object n, required Object total}) => 'Pair ${n} of ${total}';
+
 	/// en: 'New'
 	String get added => 'New';
 
@@ -267,6 +282,9 @@ class Translations$compare$en {
 
 	/// en: 'New and changed leaves these files in place when you run the copy.'
 	String get kept => 'New and changed leaves these files in place when you run the copy.';
+
+	/// en: 'There is no copy of this folder on the disk yet, so everything in the source counts as new.'
+	String get noCopy => 'There is no copy of this folder on the disk yet, so everything in the source counts as new.';
 }
 
 // Path: sync
@@ -282,6 +300,30 @@ class Translations$sync$en {
 
 	/// en: 'Looking through folders'
 	String get scanning => 'Looking through folders';
+
+	/// en: 'Checking contents'
+	String get checking => 'Checking contents';
+
+	/// en: 'Opening folders'
+	String get openingFolders => 'Opening folders';
+
+	/// en: 'Reading the source'
+	String get readingSource => 'Reading the source';
+
+	/// en: 'Reading the copy'
+	String get readingDestination => 'Reading the copy';
+
+	/// en: 'Preparing the plan'
+	String get planning => 'Preparing the plan';
+
+	/// en: 'Verifying the copy'
+	String get verifying => 'Verifying the copy';
+
+	/// en: 'Found: {count}'
+	String found({required Object count}) => 'Found: ${count}';
+
+	/// en: 'Finishing up…'
+	String get finishing => 'Finishing up…';
 
 	/// en: 'Copying'
 	String get copying => 'Copying';
@@ -310,6 +352,18 @@ class Translations$sync$en {
 	/// en: '{done} of {total}'
 	String progress({required Object done, required Object total}) => '${done} of ${total}';
 
+	/// en: 'About {time} left'
+	String remaining({required Object time}) => 'About ${time} left';
+
+	/// en: '{n} h'
+	String hoursShort({required Object n}) => '${n} h';
+
+	/// en: '{n} min'
+	String minutesShort({required Object n}) => '${n} min';
+
+	/// en: '{n} s'
+	String secondsShort({required Object n}) => '${n} s';
+
 	/// en: 'Same name'
 	String get conflictTitle => 'Same name';
 
@@ -327,6 +381,15 @@ class Translations$sync$en {
 
 	/// en: 'Apply to all'
 	String get conflictApplyToAll => 'Apply to all';
+
+	/// en: 'Remove extra files?'
+	String get deleteTitle => 'Remove extra files?';
+
+	/// en: 'Files that are not in the source: {count}. They will be removed from “{path}”.'
+	String deleteBody({required Object count, required Object path}) => 'Files that are not in the source: ${count}. They will be removed from “${path}”.';
+
+	/// en: 'Remove and copy'
+	String get deleteConfirm => 'Remove and copy';
 }
 
 // Path: about
@@ -355,8 +418,8 @@ class Translations$about$en {
 	/// en: 'Limits'
 	String get limitsTitle => 'Limits';
 
-	/// en: 'A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.'
-	String get limits => 'A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.';
+	/// en: 'A file counts as the same when its size and date match. Contents are compared by hash only if you turn that on for the copy. Every written file is checked against the source after copying. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.'
+	String get limits => 'A file counts as the same when its size and date match. Contents are compared by hash only if you turn that on for the copy. Every written file is checked against the source after copying. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.';
 }
 
 // Path: logs
@@ -369,6 +432,9 @@ class Translations$logs$en {
 
 	/// en: 'Logs'
 	String get title => 'Logs';
+
+	/// en: 'Show the log file in Finder'
+	String get showFile => 'Show the log file in Finder';
 }
 
 // Path: errors
@@ -390,6 +456,9 @@ class Translations$errors$en {
 
 	/// en: 'A file could not be handled. What was already done stays on the disk.'
 	String get fileFailed => 'A file could not be handled. What was already done stays on the disk.';
+
+	/// en: 'A copied file did not match the source. The bad copy was removed, what was already done stays on the disk.'
+	String get verificationFailed => 'A copied file did not match the source. The bad copy was removed, what was already done stays on the disk.';
 
 	/// en: 'The folder permission could not be saved.'
 	String get bookmark => 'The folder permission could not be saved.';
@@ -480,8 +549,9 @@ extension on Translations {
 			'settings.title' => 'Settings',
 			'settings.accent' => 'Accent',
 			'settings.language' => 'Language',
-			'settings.files' => 'Files',
+			'settings.files' => 'Files and logs',
 			'settings.showHidden' => 'Show hidden files',
+			'settings.hideLogPaths' => 'Hide paths in log files',
 			'settings.russian' => 'Русский',
 			'settings.english' => 'English',
 			'settings.permissions' => 'Folders',
@@ -508,6 +578,8 @@ extension on Translations {
 			'presets.mode' => 'Mode',
 			'presets.mirror' => 'Match source',
 			'presets.additive' => 'New and changed',
+			'presets.deepCheck' => 'Compare contents by hash',
+			'presets.deepCheckHint' => 'Slower: reads every file in the source and the copy. Finds edits that kept the size and date, and damage on the disk.',
 			'presets.copyFolder' => 'Copy the folder',
 			'presets.copyContents' => 'Copy only the contents',
 			'presets.mirrorHint' => 'The folder is copied into the chosen place under its own name and then matches the source',
@@ -535,13 +607,24 @@ extension on Translations {
 			'presets.help.sameNameTitle' => 'Same names',
 			'presets.help.sameName' => 'If the disk already has a file with that name, copying asks you to replace it, keep both, or skip it. Keep both adds “ (1)” to the copy’s name. Apply to all repeats the choice for the rest of the run. In Match source, that “ (1)” copy is removed on the next run, because it is not in the source.',
 			'compare.title' => 'Compare',
+			'compare.checking' => ({required Object percent}) => 'Comparing files: ${percent}%',
+			'compare.pairOf' => ({required Object n, required Object total}) => 'Pair ${n} of ${total}',
 			'compare.added' => 'New',
 			'compare.changed' => 'Changed',
 			'compare.removed' => 'Removed',
 			'compare.empty' => 'No differences',
 			'compare.kept' => 'New and changed leaves these files in place when you run the copy.',
+			'compare.noCopy' => 'There is no copy of this folder on the disk yet, so everything in the source counts as new.',
 			'sync.title' => 'Sync',
 			'sync.scanning' => 'Looking through folders',
+			'sync.checking' => 'Checking contents',
+			'sync.openingFolders' => 'Opening folders',
+			'sync.readingSource' => 'Reading the source',
+			'sync.readingDestination' => 'Reading the copy',
+			'sync.planning' => 'Preparing the plan',
+			'sync.verifying' => 'Verifying the copy',
+			'sync.found' => ({required Object count}) => 'Found: ${count}',
+			'sync.finishing' => 'Finishing up…',
 			'sync.copying' => 'Copying',
 			'sync.deleting' => 'Removing extra files',
 			'sync.done' => 'Done',
@@ -551,24 +634,33 @@ extension on Translations {
 			'sync.close' => 'Close',
 			'sync.now' => 'Now',
 			'sync.progress' => ({required Object done, required Object total}) => '${done} of ${total}',
+			'sync.remaining' => ({required Object time}) => 'About ${time} left',
+			'sync.hoursShort' => ({required Object n}) => '${n} h',
+			'sync.minutesShort' => ({required Object n}) => '${n} min',
+			'sync.secondsShort' => ({required Object n}) => '${n} s',
 			'sync.conflictTitle' => 'Same name',
 			'sync.conflictBody' => ({required Object name}) => '“${name}” is already on the disk.',
 			'sync.conflictReplace' => 'Replace',
 			'sync.conflictKeepBoth' => 'Keep both',
 			'sync.conflictSkip' => 'Skip',
 			'sync.conflictApplyToAll' => 'Apply to all',
+			'sync.deleteTitle' => 'Remove extra files?',
+			'sync.deleteBody' => ({required Object count, required Object path}) => 'Files that are not in the source: ${count}. They will be removed from “${path}”.',
+			'sync.deleteConfirm' => 'Remove and copy',
 			'about.title' => 'About',
 			'about.goalTitle' => 'Why it exists',
 			'about.goal' => 'copi copies local folders onto another disk for you. Choose the folders you usually drag by hand, save a copy, and run it again next time.',
 			'about.canTitle' => 'What it does',
 			'about.can' => 'It remembers folder pairs and copies everything inside: ordinary files, hidden files, and links. You can copy the folder itself or only its contents. Before a run, compare shows new, changed, and removed files. New and changed files are copied again. Match source removes anything the folder no longer has. Progress stays on screen, and you can cancel.',
 			'about.limitsTitle' => 'Limits',
-			'about.limits' => 'A file counts as the same when its size and date match, without a content hash. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.',
+			'about.limits' => 'A file counts as the same when its size and date match. Contents are compared by hash only if you turn that on for the copy. Every written file is checked against the source after copying. A link is copied as a link, so a file outside the folder is not pulled in. Finder tags, permissions, and other macOS attributes are not copied. Windows is not supported yet.',
 			'logs.title' => 'Logs',
+			'logs.showFile' => 'Show the log file in Finder',
 			'errors.destinationUnavailable' => 'The destination disk is unavailable. Nothing was deleted.',
 			'errors.sameLocation' => 'Source and destination are the same folder.',
 			'errors.accessDenied' => 'A folder could not be opened. Nothing was copied.',
 			'errors.fileFailed' => 'A file could not be handled. What was already done stays on the disk.',
+			'errors.verificationFailed' => 'A copied file did not match the source. The bad copy was removed, what was already done stays on the disk.',
 			'errors.bookmark' => 'The folder permission could not be saved.',
 			_ => null,
 		};

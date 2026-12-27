@@ -2,7 +2,7 @@ import 'package:copi/core/i18n/strings.g.dart';
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/apple_icon.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:path/path.dart' as p;
 
 /// Вопрос: заменить файл, оставить оба или пропустить.

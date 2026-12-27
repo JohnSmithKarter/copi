@@ -16,16 +16,15 @@ final bookmarkGatewayProvider = Provider<BookmarkGateway>(
 
 /// Закладки четырёх стандартных папок.
 final folderAccessRepositoryProvider = Provider<FolderAccessRepository>(
-  (ref) => PreferencesFolderAccessRepository(
-    ref.watch(sharedPreferencesProvider),
-  ),
+  (ref) =>
+      PreferencesFolderAccessRepository(ref.watch(sharedPreferencesProvider)),
 );
 
 /// Открытые разделы главной страницы.
 final folderAccessProvider =
     AsyncNotifierProvider<FolderAccessController, List<ResolvedRoot>>(
-  FolderAccessController.new,
-);
+      FolderAccessController.new,
+    );
 
 /// Читает сохранённые закладки и открывает к ним доступ.
 class FolderAccessController extends AsyncNotifier<List<ResolvedRoot>> {
@@ -41,10 +40,12 @@ class FolderAccessController extends AsyncNotifier<List<ResolvedRoot>> {
         continue;
       }
       try {
-        final path = await gateway.startAccess(bookmark);
+        final path = await gateway.startAccess(bookmark, quiet: true);
         roots.add(ResolvedRoot(id: id, bookmark: bookmark, path: path));
       } on AppFailure catch (error) {
-        ref.read(appLogProvider).warning(
+        ref
+            .read(appLogProvider)
+            .warning(
               'Stored permission for ${id.name} was not restored: ${error.message ?? error.code.name}',
             );
         roots.add(ResolvedRoot(id: id, bookmark: bookmark, path: null));
@@ -65,7 +66,7 @@ class FolderAccessController extends AsyncNotifier<List<ResolvedRoot>> {
     }
     await ref.read(folderAccessRepositoryProvider).save(id, picked.bookmark);
     final path = await gateway.startAccess(picked.bookmark);
-    log.info('Permission granted for ${id.name}: $path');
+    log.info('Permission granted for ${id.name}: ${log.path(path)}');
     final current = {
       for (final root in state.value ?? <ResolvedRoot>[]) root.id: root,
     };

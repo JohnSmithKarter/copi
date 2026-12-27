@@ -22,10 +22,7 @@ class PresetPair {
   final CopyScope scope;
 
   /// Та же пара с другим режимом и способом переноса.
-  PresetPair copyWith({
-    required SyncMode mode,
-    required CopyScope scope,
-  }) =>
+  PresetPair copyWith({required SyncMode mode, required CopyScope scope}) =>
       PresetPair(
         id: id,
         sourceBookmark: sourceBookmark,
@@ -43,9 +40,13 @@ class Preset {
     required this.id,
     required this.name,
     required this.pairs,
+    this.deepCheck = false,
   });
 
   final String id;
   final String name;
   final List<PresetPair> pairs;
+
+  /// Сверять по хешу и файлы, у которых совпали размер и дата.
+  final bool deepCheck;
 }

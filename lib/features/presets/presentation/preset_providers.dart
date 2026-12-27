@@ -7,6 +7,7 @@ import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/domain/preset_repository.dart';
 import 'package:copi/features/sync/data/sync_engine.dart';
 import 'package:copi/features/sync/domain/conflict_decision.dart';
+import 'package:copi/features/sync/domain/deletion_notice.dart';
 import 'package:copi/features/sync/domain/sync_progress.dart';
 import 'package:copi/features/sync/domain/sync_request.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,8 +42,9 @@ class PresetsController extends AsyncNotifier<List<Preset>> {
 }
 
 /// Прогресс текущего запуска. Пусто, пока пользователь ничего не запускал.
-final syncControllerProvider =
-    NotifierProvider<SyncController, SyncProgress?>(SyncController.new);
+final syncControllerProvider = NotifierProvider<SyncController, SyncProgress?>(
+  SyncController.new,
+);
 
 /// Открывает закладки пресета и гоняет [SyncEngine].
 class SyncController extends Notifier<SyncProgress?> {
@@ -51,26 +53,46 @@ class SyncController extends Notifier<SyncProgress?> {
   @override
   SyncProgress? build() => null;
 
+  bool get _isRunning {
+    final phase = state?.phase;
+    return phase == SyncPhase.scanning ||
+        phase == SyncPhase.checking ||
+        phase == SyncPhase.copying ||
+        phase == SyncPhase.deleting;
+  }
+
+  /// Закрытие экрана после конца запуска тоже приходит сюда, но отменять уже
+  /// нечего, и в лог это не пишется.
   void cancel() {
-    ref.read(appLogProvider).info('Sync cancel requested');
+    if (_isRunning) {
+      ref.read(appLogProvider).info('Sync cancel requested');
+    }
     _token?.cancel();
   }
 
   Future<void> start(
     Preset preset, {
     ConflictResolver? onConflict,
+    DeletionConfirmer? onConfirmDeletion,
   }) async {
     final log = ref.read(appLogProvider);
-    final phase = state?.phase;
-    final running = phase == SyncPhase.scanning ||
-        phase == SyncPhase.copying ||
-        phase == SyncPhase.deleting;
-    if (running) {
+    if (_isRunning) {
       log.warning('Sync is already running');
       return;
     }
 
-    log.info('Sync preset "${preset.name}"');
+    log.info('Sync preset "${preset.name}": ${preset.pairs.length} pair(s)');
+    // Экран открыт, а доступ к папкам ещё запрашивается: говорим об этом сразу
+    // и заодно стираем итог прошлого запуска.
+    state = const SyncProgress(
+      phase: SyncPhase.scanning,
+      processedFiles: 0,
+      totalFiles: 0,
+      processedBytes: 0,
+      totalBytes: 0,
+      activity: SyncActivity.openingFolders,
+    );
+    final watch = Stopwatch()..start();
     final token = CancellationToken();
     _token = token;
     final gateway = ref.read(bookmarkGatewayProvider);
@@ -78,11 +100,12 @@ class SyncController extends Notifier<SyncProgress?> {
     try {
       final jobs = <SyncRequest>[];
       for (final pair in preset.pairs) {
-        log.info('Open ${pair.sourceLabel} -> ${pair.destinationLabel}');
-        final source = await gateway.startAccess(pair.sourceBookmark);
-        final destination = await gateway.startAccess(
-          pair.destinationBookmark,
+        log.info(
+          'Open ${log.path(pair.sourceLabel)} -> '
+          '${log.path(pair.destinationLabel)}',
         );
+        final source = await gateway.startAccess(pair.sourceBookmark);
+        final destination = await gateway.startAccess(pair.destinationBookmark);
         opened
           ..add(pair.sourceBookmark)
           ..add(pair.destinationBookmark);
@@ -92,6 +115,7 @@ class SyncController extends Notifier<SyncProgress?> {
             destinationPath: destination,
             mode: pair.mode,
             scope: pair.scope,
+            deepCheck: preset.deepCheck,
           ),
         );
       }
@@ -100,8 +124,15 @@ class SyncController extends Notifier<SyncProgress?> {
         cancellation: token,
         onProgress: (progress) => state = progress,
         onConflict: onConflict,
+        onConfirmDeletion: onConfirmDeletion,
       );
     } on AppFailure catch (error) {
+      final done = state;
+      log.warning(
+        'Sync stopped with ${error.code.name} after '
+        '${(watch.elapsedMilliseconds / 1000).toStringAsFixed(1)} s, '
+        '${done?.processedFiles ?? 0} of ${done?.totalFiles ?? 0} done',
+      );
       state = _errorProgress(error.code.name);
     } on Object catch (error, stackTrace) {
       log.error(

@@ -11,7 +11,7 @@ import 'package:copi/features/access/presentation/folder_access_provider.dart';
 import 'package:copi/features/access/presentation/volume_access_provider.dart';
 import 'package:copi/features/home/domain/directory_entry.dart';
 import 'package:copi/features/home/presentation/directory_providers.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Дерево стандартных папок. Стрелка раскрывает один уровень.
@@ -37,7 +37,8 @@ class _FolderBrowserState extends ConsumerState<FolderBrowser> {
   @override
   Widget build(BuildContext context) {
     final access = ref.watch(folderAccessProvider);
-    final disks = ref.watch(mountedVolumesProvider).asData?.value ??
+    final disks =
+        ref.watch(mountedVolumesProvider).asData?.value ??
         const <VolumeAccess>[];
     final translations = context.t;
     return access.when(
@@ -83,10 +84,10 @@ class _FolderBrowserState extends ConsumerState<FolderBrowser> {
   }
 
   void _toggle(String path) => setState(() {
-        if (!_expanded.add(path)) {
-          _expanded.remove(path);
-        }
-      });
+    if (!_expanded.add(path)) {
+      _expanded.remove(path);
+    }
+  });
 
   Future<void> _allow(FolderRootId id) async {
     try {
@@ -164,10 +165,7 @@ class _RootSection extends StatelessWidget {
         expanded: false,
         selected: false,
         showChevron: false,
-        trailing: MacosButton(
-          label: context.t.home.allow,
-          onPressed: onAllow,
-        ),
+        trailing: MacosButton(label: context.t.home.allow, onPressed: onAllow),
         subtitle: context.t.home.noAccess,
         onToggle: () {},
       );
@@ -223,10 +221,7 @@ class _DiskSection extends StatelessWidget {
         expanded: false,
         selected: false,
         showChevron: false,
-        trailing: MacosButton(
-          label: context.t.home.allow,
-          onPressed: onAllow,
-        ),
+        trailing: MacosButton(label: context.t.home.allow, onPressed: onAllow),
         subtitle: context.t.home.noAccess,
         onToggle: () {},
       );
@@ -288,10 +283,7 @@ class _FolderGroup extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          header,
-          children,
-        ],
+        children: [header, children],
       ),
     );
   }
@@ -338,10 +330,8 @@ class _Children extends ConsumerWidget {
               child: CupertinoActivityIndicator(),
             ),
           ),
-          error: (error, _) => Padding(
-            padding: AppPadding.vertical8,
-            child: Text('$error'),
-          ),
+          error: (error, _) =>
+              Padding(padding: AppPadding.vertical8, child: Text('$error')),
           data: (entries) {
             if (entries.isEmpty) {
               return Padding(
@@ -409,22 +399,19 @@ class _Guide extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Stack(
-        children: [
-          Positioned(
-            left: 15,
-            top: 0,
-            bottom: 4,
-            child: ColoredBox(
-              color: CupertinoColors.separator.resolveFrom(context),
-              child: const SizedBox(width: 1),
-            ),
-          ),
-          Padding(
-            padding: AppPadding.nestedRows,
-            child: child,
-          ),
-        ],
-      );
+    children: [
+      Positioned(
+        left: 15,
+        top: 0,
+        bottom: 4,
+        child: ColoredBox(
+          color: CupertinoColors.separator.resolveFrom(context),
+          child: const SizedBox(width: 1),
+        ),
+      ),
+      Padding(padding: AppPadding.nestedRows, child: child),
+    ],
+  );
 }
 
 class _EntryRow extends StatelessWidget {
@@ -518,7 +505,7 @@ class _EntryRow extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing != null) trailing!,
+            ?trailing,
           ],
         ),
       ),
@@ -528,27 +515,27 @@ class _EntryRow extends StatelessWidget {
 
 /// Имя SF Symbol для вида файла.
 String _symbolForFileKind(FileKind kind) => switch (kind) {
-      FileKind.folder => 'folder.fill',
-      FileKind.application => 'app.fill',
-      FileKind.image => 'photo.fill',
-      FileKind.video => 'film.fill',
-      FileKind.audio => 'music.note',
-      FileKind.text => 'doc.plaintext',
-      FileKind.document => 'doc.text.fill',
-      FileKind.spreadsheet => 'tablecells.fill',
-      FileKind.presentation => 'rectangle.stack.fill',
-      FileKind.archive => 'archivebox.fill',
-      FileKind.code => 'chevron.left.forwardslash.chevron.right',
-      FileKind.disk => 'externaldrive.fill',
-      FileKind.font => 'textformat',
-      FileKind.design => 'paintbrush.fill',
-      FileKind.other => 'doc',
-    };
+  FileKind.folder => 'folder.fill',
+  FileKind.application => 'app.fill',
+  FileKind.image => 'photo.fill',
+  FileKind.video => 'film.fill',
+  FileKind.audio => 'music.note',
+  FileKind.text => 'doc.plaintext',
+  FileKind.document => 'doc.text.fill',
+  FileKind.spreadsheet => 'tablecells.fill',
+  FileKind.presentation => 'rectangle.stack.fill',
+  FileKind.archive => 'archivebox.fill',
+  FileKind.code => 'chevron.left.forwardslash.chevron.right',
+  FileKind.disk => 'externaldrive.fill',
+  FileKind.font => 'textformat',
+  FileKind.design => 'paintbrush.fill',
+  FileKind.other => 'doc',
+};
 
 /// Локализованное имя стандартного раздела.
 String rootLabel(Translations translations, FolderRootId id) => switch (id) {
-      FolderRootId.home => translations.home.roots.home,
-      FolderRootId.desktop => translations.home.roots.desktop,
-      FolderRootId.documents => translations.home.roots.documents,
-      FolderRootId.downloads => translations.home.roots.downloads,
-    };
+  FolderRootId.home => translations.home.roots.home,
+  FolderRootId.desktop => translations.home.roots.desktop,
+  FolderRootId.documents => translations.home.roots.documents,
+  FolderRootId.downloads => translations.home.roots.downloads,
+};

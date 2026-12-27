@@ -14,18 +14,16 @@ final localeProvider = NotifierProvider<LocaleController, String>(
 class LocaleController extends Notifier<String> {
   @override
   String build() => resolveInitialLocale(
-        stored:
-            ref.watch(sharedPreferencesProvider).getString(localeStorageKey),
-        systemLanguageCode: PlatformDispatcher.instance.locale.languageCode,
-      );
+    stored: ref.watch(sharedPreferencesProvider).getString(localeStorageKey),
+    systemLanguageCode: PlatformDispatcher.instance.locale.languageCode,
+  );
 
   Future<void> setLocale(String code) async {
     final locale = code == 'ru' ? AppLocale.ru : AppLocale.en;
     LocaleSettings.setLocaleSync(locale);
     state = locale.languageCode;
-    await ref.read(sharedPreferencesProvider).setString(
-          localeStorageKey,
-          locale.languageCode,
-        );
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(localeStorageKey, locale.languageCode);
   }
 }

@@ -13,8 +13,9 @@ final directoryGatewayProvider = Provider<DirectoryGateway>(
 );
 
 /// Растёт, когда приложение снова становится активным и списки надо перечитать.
-final directoryRevisionProvider =
-    NotifierProvider<DirectoryRevision, int>(DirectoryRevision.new);
+final directoryRevisionProvider = NotifierProvider<DirectoryRevision, int>(
+  DirectoryRevision.new,
+);
 
 /// Счётчик перечитывания открытых папок.
 class DirectoryRevision extends Notifier<int> {
@@ -27,19 +28,15 @@ class DirectoryRevision extends Notifier<int> {
 /// Дети папки. Пока строка свёрнута, провайдер отпускается.
 ///
 /// Пока папка открыта, следит за ней и подхватывает новые файлы без перезапуска.
-final directoryListingProvider =
-    FutureProvider.autoDispose.family<List<DirectoryEntry>, String>((
-  ref,
-  directory,
-) {
-  ref.watch(directoryRevisionProvider);
-  final includeHidden = ref.watch(showHiddenFilesProvider);
-  _watchDirectory(ref, directory);
-  return ref.watch(directoryGatewayProvider).list(
-        directory,
-        includeHidden: includeHidden,
-      );
-});
+final directoryListingProvider = FutureProvider.autoDispose
+    .family<List<DirectoryEntry>, String>((ref, directory) {
+      ref.watch(directoryRevisionProvider);
+      final includeHidden = ref.watch(showHiddenFilesProvider);
+      _watchDirectory(ref, directory);
+      return ref
+          .watch(directoryGatewayProvider)
+          .list(directory, includeHidden: includeHidden);
+    });
 
 void _watchDirectory(Ref ref, String directory) {
   StreamSubscription<FileSystemEvent>? subscription;

@@ -13,8 +13,9 @@ class IoDirectoryGateway implements DirectoryGateway {
     String directory, {
     bool includeHidden = false,
   }) async {
-    final entities =
-        await Directory(directory).list(followLinks: false).toList();
+    final entities = await Directory(directory)
+        .list(followLinks: false)
+        .toList();
     final entries = <DirectoryEntry>[];
     for (final entity in entities) {
       if (entity is Link) {

@@ -36,12 +36,11 @@ class MacosPageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) =>
-      Semantics(
-        scopesRoute: true,
-        explicitChildNodes: true,
-        child: builder(context),
-      );
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: builder(context),
+  );
 
   @override
   Widget buildTransitions(
@@ -49,14 +48,10 @@ class MacosPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) =>
-      FadeTransition(
-        opacity: _covered.animate(secondaryAnimation),
-        child: FadeTransition(
-          opacity: _appear.animate(animation),
-          child: child,
-        ),
-      );
+  ) => FadeTransition(
+    opacity: _covered.animate(secondaryAnimation),
+    child: FadeTransition(opacity: _appear.animate(animation), child: child),
+  );
 }
 
 /// Просит экран снизу погаснуть вместе с появлением нового, без сдвига.
@@ -67,7 +62,4 @@ Widget _fadeCovered(
   bool allowSnapshotting,
   Widget? child,
 ) =>
-    FadeTransition(
-      opacity: _covered.animate(secondaryAnimation),
-      child: child,
-    );
+    FadeTransition(opacity: _covered.animate(secondaryAnimation), child: child);

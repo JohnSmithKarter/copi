@@ -6,6 +6,7 @@ class VolumeCandidate {
     required this.internalDisk,
     required this.ejectable,
     required this.removable,
+    this.uuid,
   });
 
   final String name;
@@ -13,6 +14,10 @@ class VolumeCandidate {
   final bool internalDisk;
   final bool ejectable;
   final bool removable;
+
+  /// Постоянный идентификатор тома. Не меняется при перемонтировании и смене
+  /// имени, в отличие от [name] и [path]. У некоторых томов его нет.
+  final String? uuid;
 }
 
 /// Внешние и извлекаемые диски. Внутренний системный том сюда не входит.

@@ -5,16 +5,13 @@ enum AppFailureCode {
   destinationUnavailable,
   sameLocation,
   fileFailed,
+  verificationFailed,
   unexpected,
 }
 
 /// Ошибка, которую видит пользователь и журнал сессии.
 class AppFailure implements Exception {
-  const AppFailure(
-    this.code, {
-    this.message,
-    this.cause,
-  });
+  const AppFailure(this.code, {this.message, this.cause});
 
   final AppFailureCode code;
   final String? message;

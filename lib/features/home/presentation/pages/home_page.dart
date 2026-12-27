@@ -7,7 +7,7 @@ import 'package:copi/core/presentation/macos_button.dart';
 import 'package:copi/core/presentation/window_bar.dart';
 import 'package:copi/features/home/presentation/widgets/folder_browser.dart';
 import 'package:copi/features/presets/presentation/preset_providers.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Главный экран: папки Mac, пресеты и настройки.

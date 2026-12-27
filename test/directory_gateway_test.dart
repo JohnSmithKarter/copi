@@ -16,9 +16,6 @@ void main() {
     expect(hidden.map((entry) => entry.name), ['note.txt']);
 
     final shown = await gateway.list(folder.path, includeHidden: true);
-    expect(
-      shown.map((entry) => entry.name),
-      ['.git', '.secret', 'note.txt'],
-    );
+    expect(shown.map((entry) => entry.name), ['.git', '.secret', 'note.txt']);
   });
 }

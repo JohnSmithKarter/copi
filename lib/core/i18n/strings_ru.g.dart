@@ -76,8 +76,9 @@ class _Translations$settings$ru extends Translations$settings$en {
 	@override String get title => 'Настройки';
 	@override String get accent => 'Акцент';
 	@override String get language => 'Язык';
-	@override String get files => 'Файлы';
+	@override String get files => 'Файлы и логи';
 	@override String get showHidden => 'Показывать скрытые файлы';
+	@override String get hideLogPaths => 'Скрывать пути в файлах логов';
 	@override String get russian => 'Русский';
 	@override String get english => 'English';
 	@override String get permissions => 'Папки';
@@ -113,6 +114,8 @@ class _Translations$presets$ru extends Translations$presets$en {
 	@override String get mode => 'Режим';
 	@override String get mirror => 'Как в источнике';
 	@override String get additive => 'Новое и изменённое';
+	@override String get deepCheck => 'Сверять содержимое по хешу';
+	@override String get deepCheckHint => 'Дольше: читает все файлы источника и копии. Находит правки без смены размера и даты и порчу данных на диске.';
 	@override String get copyFolder => 'Переносить папку';
 	@override String get copyContents => 'Только содержимое';
 	@override String get mirrorHint => 'Папка копируется внутрь выбранного места под своим именем и становится такой же, как источник';
@@ -139,11 +142,14 @@ class _Translations$compare$ru extends Translations$compare$en {
 
 	// Translations
 	@override String get title => 'Сравнение';
+	@override String checking({required Object percent}) => 'Сверяем файлы: ${percent} %';
+	@override String pairOf({required Object n, required Object total}) => 'Пара ${n} из ${total}';
 	@override String get added => 'Новые';
 	@override String get changed => 'Изменённые';
 	@override String get removed => 'Удалённые';
 	@override String get empty => 'Отличий нет';
 	@override String get kept => 'В режиме «Новое и изменённое» эти файлы при запуске не удаляются.';
+	@override String get noCopy => 'Копии этой папки на диске ещё нет, поэтому всё в источнике считается новым.';
 }
 
 // Path: sync
@@ -155,6 +161,14 @@ class _Translations$sync$ru extends Translations$sync$en {
 	// Translations
 	@override String get title => 'Синхронизация';
 	@override String get scanning => 'Смотрим папки';
+	@override String get checking => 'Сверяем содержимое';
+	@override String get openingFolders => 'Открываем папки';
+	@override String get readingSource => 'Читаем источник';
+	@override String get readingDestination => 'Читаем копию';
+	@override String get planning => 'Готовим план';
+	@override String get verifying => 'Проверяем копию';
+	@override String found({required Object count}) => 'Найдено: ${count}';
+	@override String get finishing => 'Заканчиваем…';
 	@override String get copying => 'Копирование';
 	@override String get deleting => 'Убираем лишнее';
 	@override String get done => 'Готово';
@@ -164,12 +178,19 @@ class _Translations$sync$ru extends Translations$sync$en {
 	@override String get close => 'Закрыть';
 	@override String get now => 'Сейчас';
 	@override String progress({required Object done, required Object total}) => '${done} из ${total}';
+	@override String remaining({required Object time}) => 'Осталось около ${time}';
+	@override String hoursShort({required Object n}) => '${n} ч';
+	@override String minutesShort({required Object n}) => '${n} мин';
+	@override String secondsShort({required Object n}) => '${n} с';
 	@override String get conflictTitle => 'Такое имя уже есть';
 	@override String conflictBody({required Object name}) => 'На диске уже есть «${name}».';
 	@override String get conflictReplace => 'Заменить';
 	@override String get conflictKeepBoth => 'Оставить оба';
 	@override String get conflictSkip => 'Пропустить';
 	@override String get conflictApplyToAll => 'Выполнить для всех';
+	@override String get deleteTitle => 'Удалить лишнее?';
+	@override String deleteBody({required Object count, required Object path}) => 'Файлов, которых нет в источнике: ${count}. Они будут удалены из «${path}».';
+	@override String get deleteConfirm => 'Удалить и копировать';
 }
 
 // Path: about
@@ -185,7 +206,7 @@ class _Translations$about$ru extends Translations$about$en {
 	@override String get canTitle => 'Что умеет';
 	@override String get can => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. До запуска сравнение показывает новые, изменённые и удалённые файлы. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.';
 	@override String get limitsTitle => 'Ограничения';
-	@override String get limits => 'Файл считается тем же, если совпали размер и дата, без сверки по хешу. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.';
+	@override String get limits => 'Файл считается тем же, если совпали размер и дата. Содержимое по хешу сверяется, только если включить это в копии. Каждый записанный файл после копирования сверяется с источником. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.';
 }
 
 // Path: logs
@@ -196,6 +217,7 @@ class _Translations$logs$ru extends Translations$logs$en {
 
 	// Translations
 	@override String get title => 'Логи';
+	@override String get showFile => 'Показать файл логов в Finder';
 }
 
 // Path: errors
@@ -209,6 +231,7 @@ class _Translations$errors$ru extends Translations$errors$en {
 	@override String get sameLocation => 'Источник и назначение — одна и та же папка.';
 	@override String get accessDenied => 'Папку не удалось открыть. Ничего не скопировано.';
 	@override String get fileFailed => 'Не удалось обработать файл. Уже сделанное остаётся на диске.';
+	@override String get verificationFailed => 'Копия файла не совпала с источником. Плохая копия удалена, уже сделанное остаётся на диске.';
 	@override String get bookmark => 'Не удалось сохранить разрешение на папку.';
 }
 
@@ -267,8 +290,9 @@ extension on TranslationsRu {
 			'settings.title' => 'Настройки',
 			'settings.accent' => 'Акцент',
 			'settings.language' => 'Язык',
-			'settings.files' => 'Файлы',
+			'settings.files' => 'Файлы и логи',
 			'settings.showHidden' => 'Показывать скрытые файлы',
+			'settings.hideLogPaths' => 'Скрывать пути в файлах логов',
 			'settings.russian' => 'Русский',
 			'settings.english' => 'English',
 			'settings.permissions' => 'Папки',
@@ -295,6 +319,8 @@ extension on TranslationsRu {
 			'presets.mode' => 'Режим',
 			'presets.mirror' => 'Как в источнике',
 			'presets.additive' => 'Новое и изменённое',
+			'presets.deepCheck' => 'Сверять содержимое по хешу',
+			'presets.deepCheckHint' => 'Дольше: читает все файлы источника и копии. Находит правки без смены размера и даты и порчу данных на диске.',
 			'presets.copyFolder' => 'Переносить папку',
 			'presets.copyContents' => 'Только содержимое',
 			'presets.mirrorHint' => 'Папка копируется внутрь выбранного места под своим именем и становится такой же, как источник',
@@ -322,13 +348,24 @@ extension on TranslationsRu {
 			'presets.help.sameNameTitle' => 'Одинаковые имена',
 			'presets.help.sameName' => 'Если на диске уже есть файл с таким именем, копирование спрашивает: заменить, оставить оба или пропустить. «Оставить оба» дописывает к имени копии « (1)». «Выполнить для всех» повторяет выбор до конца запуска. В режиме «Как в источнике» копия с « (1)» пропадёт при следующем запуске: в источнике её нет.',
 			'compare.title' => 'Сравнение',
+			'compare.checking' => ({required Object percent}) => 'Сверяем файлы: ${percent} %',
+			'compare.pairOf' => ({required Object n, required Object total}) => 'Пара ${n} из ${total}',
 			'compare.added' => 'Новые',
 			'compare.changed' => 'Изменённые',
 			'compare.removed' => 'Удалённые',
 			'compare.empty' => 'Отличий нет',
 			'compare.kept' => 'В режиме «Новое и изменённое» эти файлы при запуске не удаляются.',
+			'compare.noCopy' => 'Копии этой папки на диске ещё нет, поэтому всё в источнике считается новым.',
 			'sync.title' => 'Синхронизация',
 			'sync.scanning' => 'Смотрим папки',
+			'sync.checking' => 'Сверяем содержимое',
+			'sync.openingFolders' => 'Открываем папки',
+			'sync.readingSource' => 'Читаем источник',
+			'sync.readingDestination' => 'Читаем копию',
+			'sync.planning' => 'Готовим план',
+			'sync.verifying' => 'Проверяем копию',
+			'sync.found' => ({required Object count}) => 'Найдено: ${count}',
+			'sync.finishing' => 'Заканчиваем…',
 			'sync.copying' => 'Копирование',
 			'sync.deleting' => 'Убираем лишнее',
 			'sync.done' => 'Готово',
@@ -338,24 +375,33 @@ extension on TranslationsRu {
 			'sync.close' => 'Закрыть',
 			'sync.now' => 'Сейчас',
 			'sync.progress' => ({required Object done, required Object total}) => '${done} из ${total}',
+			'sync.remaining' => ({required Object time}) => 'Осталось около ${time}',
+			'sync.hoursShort' => ({required Object n}) => '${n} ч',
+			'sync.minutesShort' => ({required Object n}) => '${n} мин',
+			'sync.secondsShort' => ({required Object n}) => '${n} с',
 			'sync.conflictTitle' => 'Такое имя уже есть',
 			'sync.conflictBody' => ({required Object name}) => 'На диске уже есть «${name}».',
 			'sync.conflictReplace' => 'Заменить',
 			'sync.conflictKeepBoth' => 'Оставить оба',
 			'sync.conflictSkip' => 'Пропустить',
 			'sync.conflictApplyToAll' => 'Выполнить для всех',
+			'sync.deleteTitle' => 'Удалить лишнее?',
+			'sync.deleteBody' => ({required Object count, required Object path}) => 'Файлов, которых нет в источнике: ${count}. Они будут удалены из «${path}».',
+			'sync.deleteConfirm' => 'Удалить и копировать',
 			'about.title' => 'Информация',
 			'about.goalTitle' => 'Зачем это',
 			'about.goal' => 'copi сам копирует локальные папки на другой диск. Один раз указываете папки, которые обычно переносите руками, сохраняете копию и запускаете её в следующий раз.',
 			'about.canTitle' => 'Что умеет',
 			'about.can' => 'Запоминает пары папок и копирует всё, что лежит внутри: обычные файлы, скрытые и ссылки. Можно перенести саму папку или только её содержимое. До запуска сравнение показывает новые, изменённые и удалённые файлы. Новые и изменённые переносятся снова. В режиме «Как в источнике» из копии уходит то, чего в папке уже нет. Прогресс виден на экране, запуск можно отменить.',
 			'about.limitsTitle' => 'Ограничения',
-			'about.limits' => 'Файл считается тем же, если совпали размер и дата, без сверки по хешу. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.',
+			'about.limits' => 'Файл считается тем же, если совпали размер и дата. Содержимое по хешу сверяется, только если включить это в копии. Каждый записанный файл после копирования сверяется с источником. Ссылка копируется как ссылка, файл за пределами папки по ней не подтягивается. Метки Finder, права и прочие атрибуты macOS не переносятся. Windows пока не поддерживается.',
 			'logs.title' => 'Логи',
+			'logs.showFile' => 'Показать файл логов в Finder',
 			'errors.destinationUnavailable' => 'Диск назначения недоступен. Ничего не удалено.',
 			'errors.sameLocation' => 'Источник и назначение — одна и та же папка.',
 			'errors.accessDenied' => 'Папку не удалось открыть. Ничего не скопировано.',
 			'errors.fileFailed' => 'Не удалось обработать файл. Уже сделанное остаётся на диске.',
+			'errors.verificationFailed' => 'Копия файла не совпала с источником. Плохая копия удалена, уже сделанное остаётся на диске.',
 			'errors.bookmark' => 'Не удалось сохранить разрешение на папку.',
 			_ => null,
 		};

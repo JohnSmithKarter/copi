@@ -9,6 +9,7 @@ import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/apple_icon.dart';
 import 'package:copi/core/presentation/macos_button.dart';
 import 'package:copi/core/presentation/macos_radio_group.dart';
+import 'package:copi/core/presentation/macos_switch.dart';
 import 'package:copi/core/presentation/surface_card.dart';
 import 'package:copi/core/presentation/window_bar.dart';
 import 'package:copi/core/storage/entity_id.dart';
@@ -20,7 +21,7 @@ import 'package:copi/features/home/domain/path_label.dart';
 import 'package:copi/features/home/presentation/widgets/folder_browser.dart';
 import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/presentation/preset_providers.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 
@@ -41,6 +42,7 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
   String? _destinationPath;
   SyncMode _mode = SyncMode.mirror;
   CopyScope _scope = CopyScope.folder;
+  bool _deepCheck = false;
   String? _errorCode;
 
   @override
@@ -49,6 +51,7 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
     final preset = widget.preset;
     _name = TextEditingController(text: preset?.name ?? '');
     _pairs = [...?preset?.pairs];
+    _deepCheck = preset?.deepCheck ?? false;
     final first = preset?.pairs;
     if (first != null && first.isNotEmpty) {
       _mode = first.first.mode;
@@ -172,6 +175,29 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
                         ),
                       ),
                     ),
+                    AppGap.h12,
+                    Row(
+                      children: [
+                        Expanded(child: Text(translations.deepCheck)),
+                        AppGap.w12,
+                        MacosSwitch(
+                          value: _deepCheck,
+                          semanticLabel: translations.deepCheck,
+                          onChanged: (value) =>
+                              setState(() => _deepCheck = value),
+                        ),
+                      ],
+                    ),
+                    AppGap.h4,
+                    Text(
+                      translations.deepCheckHint,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
+                        ),
+                      ),
+                    ),
                     if (_pairs.isNotEmpty) ...[
                       AppGap.h12,
                       for (final pair in _pairs)
@@ -266,10 +292,13 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
       setState(() => _errorCode = 'needBoth');
       return;
     }
-    await ref.read(presetsProvider.notifier).save(
+    await ref
+        .read(presetsProvider.notifier)
+        .save(
           Preset(
             id: widget.preset?.id ?? newEntityId(),
             name: name,
+            deepCheck: _deepCheck,
             pairs: [
               for (final pair in _pairs)
                 pair.copyWith(mode: _mode, scope: _scope),
@@ -343,7 +372,8 @@ class _PresetEditorPageState extends ConsumerState<PresetEditorPage> {
   String? _selectedLabel(String? path) {
     final roots =
         ref.watch(folderAccessProvider).value ?? const <ResolvedRoot>[];
-    final disks = ref.watch(mountedVolumesProvider).asData?.value ??
+    final disks =
+        ref.watch(mountedVolumesProvider).asData?.value ??
         const <VolumeAccess>[];
     if (path == null) {
       return null;
@@ -426,14 +456,12 @@ class _ErrorLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: AppPadding.top8,
-        child: Text(
-          text,
-          style: TextStyle(
-            color: CupertinoColors.systemRed.resolveFrom(context),
-          ),
-        ),
-      );
+    padding: AppPadding.top8,
+    child: Text(
+      text,
+      style: TextStyle(color: CupertinoColors.systemRed.resolveFrom(context)),
+    ),
+  );
 }
 
 class _Pane extends StatelessWidget {

@@ -223,6 +223,7 @@ final class BookmarkCoordinator: NSObject {
       .volumeIsInternalKey,
       .volumeIsEjectableKey,
       .volumeIsRemovableKey,
+      .volumeUUIDStringKey,
     ]
     let urls = FileManager.default.mountedVolumeURLs(
       includingResourceValuesForKeys: Array(keys),
@@ -245,6 +246,7 @@ final class BookmarkCoordinator: NSObject {
         "internal": values?.volumeIsInternal ?? false,
         "ejectable": values?.volumeIsEjectable ?? false,
         "removable": values?.volumeIsRemovable ?? false,
+        "uuid": values?.volumeUUIDString ?? "",
       ])
     }
     result(payload)

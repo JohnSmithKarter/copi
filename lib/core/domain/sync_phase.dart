@@ -1,9 +1,2 @@
 /// Фаза одного запуска пресета.
-enum SyncPhase {
-  scanning,
-  copying,
-  deleting,
-  done,
-  error,
-  cancelled,
-}
+enum SyncPhase { scanning, checking, copying, deleting, done, error, cancelled }

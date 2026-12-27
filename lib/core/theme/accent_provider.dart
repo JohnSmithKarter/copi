@@ -14,14 +14,13 @@ final accentProvider = NotifierProvider<AccentController, AppAccent>(
 class AccentController extends Notifier<AppAccent> {
   @override
   AppAccent build() => AppAccent.fromStorage(
-        ref.watch(sharedPreferencesProvider).getString(accentStorageKey),
-      );
+    ref.watch(sharedPreferencesProvider).getString(accentStorageKey),
+  );
 
   Future<void> setAccent(AppAccent accent) async {
     state = accent;
-    await ref.read(sharedPreferencesProvider).setString(
-          accentStorageKey,
-          accent.name,
-        );
+    await ref
+        .read(sharedPreferencesProvider)
+        .setString(accentStorageKey, accent.name);
   }
 }

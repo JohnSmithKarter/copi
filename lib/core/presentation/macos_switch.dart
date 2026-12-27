@@ -1,5 +1,5 @@
 import 'package:copi/core/presentation/app_metrics.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 const _trackWidth = 38.0;
 const _trackHeight = 22.0;

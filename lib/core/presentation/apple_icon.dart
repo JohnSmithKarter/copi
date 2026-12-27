@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 const _channel = MethodChannel('copi/symbols');
@@ -17,12 +17,7 @@ typedef _SymbolKey = ({
 });
 
 /// Насыщенность системного значка Apple.
-enum AppleIconWeight {
-  regular,
-  medium,
-  semibold,
-  bold,
-}
+enum AppleIconWeight { regular, medium, semibold, bold }
 
 /// Значок SF Symbols. Имя — системное, например `chevron.backward`.
 class AppleIcon extends StatefulWidget {
@@ -55,15 +50,13 @@ class _AppleIconState extends State<AppleIcon> {
       widget.color ?? CupertinoColors.label,
       context,
     );
-    _schedule(
-      (
-        symbol: widget.symbol,
-        size: widget.size,
-        color: color.toARGB32(),
-        weight: widget.weight.name,
-        scale: MediaQuery.devicePixelRatioOf(context),
-      ),
-    );
+    _schedule((
+      symbol: widget.symbol,
+      size: widget.size,
+      color: color.toARGB32(),
+      weight: widget.weight.name,
+      scale: MediaQuery.devicePixelRatioOf(context),
+    ));
     final bytes = _bytes;
     Widget child = DecoratedBox(
       decoration: const BoxDecoration(),

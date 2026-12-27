@@ -29,7 +29,7 @@ class MainFlutterWindow: NSWindow {
     installVibrancy(behind: flutterViewController.view)
 
     // Ниже этого шапка и две колонки редактора уже тесно.
-    let minimumContentSize = NSSize(width: 1024, height: 705)
+    let minimumContentSize = NSSize(width: 1024, height: 727)
     contentMinSize = minimumContentSize
     let content = contentRect(forFrameRect: frame)
     if content.width < minimumContentSize.width || content.height < minimumContentSize.height {
@@ -73,6 +73,11 @@ class MainFlutterWindow: NSWindow {
       case "startDrag":
         if let event = NSApp.currentEvent {
           self?.performDrag(with: event)
+        }
+        result(nil)
+      case "reveal":
+        if let path = call.arguments as? String, !path.isEmpty {
+          NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])
         }
         result(nil)
       case "setAppearance":

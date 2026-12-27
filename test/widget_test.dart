@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:convert';
 
 import 'package:copi/core/app.dart';
 import 'package:copi/core/domain/copy_scope.dart';
 import 'package:copi/core/domain/sync_mode.dart';
 import 'package:copi/core/l10n/locale_resolution.dart';
+import 'package:copi/core/logging/talker_provider.dart';
 import 'package:copi/core/navigation/app_routes.dart';
 import 'package:copi/core/presentation/apple_icon.dart';
 import 'package:copi/core/presentation/launch_screen.dart';
@@ -14,23 +17,36 @@ import 'package:copi/core/theme/accent_color.dart';
 import 'package:copi/core/theme/accent_provider.dart';
 import 'package:copi/features/home/presentation/hidden_files_provider.dart';
 import 'package:copi/features/presets/data/preferences_preset_repository.dart';
+import 'package:copi/features/presets/domain/preset.dart';
 import 'package:copi/features/presets/presentation/preset_providers.dart';
+import 'package:copi/features/sync/domain/conflict_decision.dart';
+import 'package:copi/features/sync/domain/deletion_notice.dart';
 import 'package:copi/features/sync/domain/sync_progress.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:copi/features/access/domain/bookmark_gateway.dart';
+import 'package:copi/features/access/domain/external_volume.dart';
+import 'package:copi/features/access/presentation/folder_access_provider.dart';
+import 'package:copi/features/access/presentation/volume_access_provider.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 Finder _appleIcon(String symbol) => find.byWidgetPredicate(
-      (widget) => widget is AppleIcon && widget.symbol == symbol,
-    );
+  (widget) => widget is AppleIcon && widget.symbol == symbol,
+);
 
-Finder _macosButton(Finder child) => find.ancestor(
-      of: child,
-      matching: find.byType(MacosButton),
-    );
+/// Переключатель в той же строке, что и подпись.
+Finder _switchNextTo(String label) => find.descendant(
+  of: find.ancestor(of: find.text(label), matching: find.byType(Row)).first,
+  matching: find.byType(MacosSwitch),
+);
+
+Finder _macosButton(Finder child) =>
+    find.ancestor(of: child, matching: find.byType(MacosButton));
 
 bool _radioSelected(WidgetTester tester, String label) {
   final containers = tester.widgetList<AnimatedContainer>(
@@ -51,10 +67,7 @@ Future<void> _pumpApp(
   Map<String, Object> stored = const {},
   List<Override> overrides = const [],
 }) async {
-  SharedPreferences.setMockInitialValues({
-    localeStorageKey: 'en',
-    ...stored,
-  });
+  SharedPreferences.setMockInitialValues({localeStorageKey: 'en', ...stored});
   PackageInfo.setMockInitialValues(
     appName: 'copi',
     packageName: 'copi',
@@ -79,16 +92,64 @@ Future<void> _pumpApp(
   }
 }
 
-class _FailedSync extends SyncController {
+const _monthlyPreset = '''
+[{"id":"1","name":"Monthly","pairs":[{"id":"a","sourceBookmark":"s1","destinationBookmark":"d1","sourceLabel":"/Downloads","destinationLabel":"/Volumes/HP","mode":"mirror"}]}]
+''';
+
+/// Контроллер, который не копирует, а показывает заданные снимки прогресса.
+/// До запуска в нём лежит итог «прошлого запуска».
+class _ScriptedSync extends SyncController {
+  _ScriptedSync({required this.previous, required this.running});
+
+  final SyncProgress previous;
+  final SyncProgress running;
+
   @override
-  SyncProgress? build() => const SyncProgress(
-        phase: SyncPhase.error,
-        processedFiles: 1,
-        totalFiles: 2,
-        processedBytes: 0,
-        totalBytes: 0,
-        message: 'fileFailed',
-      );
+  SyncProgress? build() => previous;
+
+  @override
+  Future<void> start(
+    Preset preset, {
+    ConflictResolver? onConflict,
+    DeletionConfirmer? onConfirmDeletion,
+  }) async {
+    state = running;
+  }
+}
+
+SyncProgress _snapshot(
+  SyncPhase phase, {
+  SyncActivity? activity,
+  int? count,
+  String? message,
+}) => SyncProgress(
+  phase: phase,
+  processedFiles: 0,
+  totalFiles: 0,
+  processedBytes: 0,
+  totalBytes: 0,
+  activity: activity,
+  count: count,
+  message: message,
+);
+
+/// Закладка в тестах равна самому пути.
+class _PathGateway implements BookmarkGateway {
+  @override
+  Future<String> startAccess(String bookmark, {bool quiet = false}) async =>
+      bookmark;
+
+  @override
+  Future<void> stopAccess(String bookmark) async {}
+
+  @override
+  Future<PickedFolder?> pickFolder({String? directory}) async => null;
+
+  @override
+  Future<String> bookmarkForPath(String path) async => path;
+
+  @override
+  Future<List<VolumeCandidate>> mountedVolumes() async => const [];
 }
 
 void main() {
@@ -227,9 +288,9 @@ void main() {
     expect(_radioSelected(tester, 'Match source'), isFalse);
     expect(_radioSelected(tester, 'Copy only the contents'), isTrue);
     final preferences = await SharedPreferences.getInstance();
-    final pairs = decodePresets(
-      preferences.getString(presetsStorageKey),
-    ).single.pairs;
+    final pairs = decodePresets(preferences.getString(presetsStorageKey))
+        .single
+        .pairs;
     expect(pairs.map((pair) => pair.mode), [
       SyncMode.additive,
       SyncMode.additive,
@@ -240,18 +301,59 @@ void main() {
     ]);
   });
 
+  testWidgets('the deep check switch of a saved copy sticks', (tester) async {
+    await _pumpApp(
+      tester,
+      stored: {
+        presetsStorageKey: '''
+[{"id":"1","name":"Monthly","pairs":[{"id":"a","sourceBookmark":"s1","destinationBookmark":"d1","sourceLabel":"/Downloads","destinationLabel":"/Volumes/HP","mode":"mirror"}]}]
+''',
+      },
+    );
+    await tester.tap(find.text('Copies'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+
+    final toggle = _switchNextTo('Compare contents by hash');
+    await tester.ensureVisible(toggle);
+    expect(tester.widget<MacosSwitch>(toggle).value, isFalse);
+
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(
+      decodePresets(preferences.getString(presetsStorageKey)).single.deepCheck,
+      isTrue,
+    );
+    await tester.tap(find.text('Edit'));
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<MacosSwitch>(_switchNextTo('Compare contents by hash'))
+          .value,
+      isTrue,
+    );
+  });
+
   testWidgets('a failed copy offers the logs button', (tester) async {
     await _pumpApp(
       tester,
-      overrides: [syncControllerProvider.overrideWith(_FailedSync.new)],
+      stored: {presetsStorageKey: _monthlyPreset},
+      overrides: [
+        syncControllerProvider.overrideWith(
+          () => _ScriptedSync(
+            previous: _snapshot(SyncPhase.done),
+            running: _snapshot(SyncPhase.error, message: 'fileFailed'),
+          ),
+        ),
+      ],
     );
 
-    unawaited(
-      openSync(
-        tester.element(find.text('Copies')),
-        presetId: 'missing',
-      ),
-    );
+    unawaited(openSync(tester.element(find.text('Copies')), presetId: '1'));
     await tester.pumpAndSettle();
 
     expect(
@@ -264,6 +366,128 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Logs'), findsWidgets);
+  });
+
+  testWidgets('the progress screen shows what is happening, not the last run', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      stored: {presetsStorageKey: _monthlyPreset},
+      overrides: [
+        syncControllerProvider.overrideWith(
+          () => _ScriptedSync(
+            previous: _snapshot(SyncPhase.done),
+            running: _snapshot(
+              SyncPhase.scanning,
+              activity: SyncActivity.readingSource,
+              count: 1234,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    unawaited(openSync(tester.element(find.text('Copies')), presetId: '1'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Reading the source'), findsOneWidget);
+    expect(find.text('Found: 1234'), findsOneWidget);
+    expect(find.text('Done'), findsNothing);
+    expect(find.textContaining(' of '), findsNothing);
+  });
+
+  testWidgets('verifying a big file is announced on the progress screen', (
+    tester,
+  ) async {
+    await _pumpApp(
+      tester,
+      stored: {presetsStorageKey: _monthlyPreset},
+      overrides: [
+        syncControllerProvider.overrideWith(
+          () => _ScriptedSync(
+            previous: _snapshot(SyncPhase.done),
+            running: const SyncProgress(
+              phase: SyncPhase.copying,
+              processedFiles: 3,
+              totalFiles: 10,
+              processedBytes: 100,
+              totalBytes: 1000,
+              currentFile: 'big.iso',
+              activity: SyncActivity.verifying,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    unawaited(openSync(tester.element(find.text('Copies')), presetId: '1'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text('Verifying the copy'), findsOneWidget);
+    expect(find.text('3 of 10'), findsOneWidget);
+  });
+
+  testWidgets('compare looks into the copy folder and says when none exists', (
+    tester,
+  ) async {
+    final source = Directory.systemTemp.createTempSync('copi_ui_cmp_src_');
+    final disk = Directory.systemTemp.createTempSync('copi_ui_cmp_disk_');
+    addTearDown(() {
+      source.deleteSync(recursive: true);
+      disk.deleteSync(recursive: true);
+    });
+    // Канал событий дисков в тесте ничего не шлёт.
+    const volumeEvents = MethodChannel(volumeChannelName);
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(volumeEvents, (call) async => null);
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(volumeEvents, null),
+    );
+    File('${source.path}/note.txt').writeAsStringSync('note');
+    File('${disk.path}/other-project.txt').writeAsStringSync('other');
+    final preset = jsonEncode([
+      {
+        'id': '1',
+        'name': 'Monthly',
+        'pairs': [
+          {
+            'id': 'a',
+            'sourceBookmark': source.path,
+            'destinationBookmark': disk.path,
+            'sourceLabel': source.path,
+            'destinationLabel': disk.path,
+            'mode': 'mirror',
+          },
+        ],
+      },
+    ]);
+    await _pumpApp(
+      tester,
+      stored: {presetsStorageKey: preset},
+      overrides: [bookmarkGatewayProvider.overrideWithValue(_PathGateway())],
+    );
+
+    unawaited(openCompare(tester.element(find.text('Copies')), presetId: '1'));
+    await tester.pump();
+    await tester.runAsync(() async {
+      for (var i = 0; i < 100; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await tester.pump();
+        if (find.text('note.txt').evaluate().isNotEmpty) {
+          return;
+        }
+      }
+    });
+    await tester.pump();
+
+    expect(find.text('note.txt'), findsOneWidget);
+    expect(find.text('other-project.txt'), findsNothing);
+    expect(find.textContaining('no copy of this folder'), findsOneWidget);
+    expect(find.textContaining(p.basename(source.path)), findsWidgets);
   });
 
   testWidgets('logs title stays centered clear of the back button', (
@@ -300,7 +524,7 @@ void main() {
     await tester.tap(_appleIcon('gearshape'));
     await tester.pumpAndSettle();
 
-    final toggle = find.byType(MacosSwitch);
+    final toggle = _switchNextTo('Show hidden files');
     expect(find.text('Show hidden files'), findsOneWidget);
     expect(tester.widget<MacosSwitch>(toggle).value, isFalse);
 
@@ -311,6 +535,25 @@ void main() {
     final preferences = await SharedPreferences.getInstance();
     expect(preferences.getBool(showHiddenFilesKey), isTrue);
   });
+
+  testWidgets(
+    'paths in log files are hidden by default and the choice sticks',
+    (tester) async {
+      await _pumpApp(tester);
+      await tester.tap(_appleIcon('gearshape'));
+      await tester.pumpAndSettle();
+
+      final toggle = _switchNextTo('Hide paths in log files');
+      expect(tester.widget<MacosSwitch>(toggle).value, isTrue);
+
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<MacosSwitch>(toggle).value, isFalse);
+      final preferences = await SharedPreferences.getInstance();
+      expect(preferences.getBool(hideLogPathsKey), isFalse);
+    },
+  );
 
   testWidgets('language switch updates the settings title', (tester) async {
     await _pumpApp(tester);

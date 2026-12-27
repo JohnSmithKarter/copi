@@ -9,26 +9,17 @@ void main() {
   };
 
   test('a standard folder uses its own name', () {
-    expect(
-      labeledPath(path: '/Users/me/Downloads', roots: roots),
-      'Downloads',
-    );
+    expect(labeledPath(path: '/Users/me/Downloads', roots: roots), 'Downloads');
   });
 
   test('a nested file keeps the closest folder name', () {
     expect(
-      labeledPath(
-        path: '/Users/me/Downloads/Amnezia.pkg',
-        roots: roots,
-      ),
+      labeledPath(path: '/Users/me/Downloads/Amnezia.pkg', roots: roots),
       'Downloads / Amnezia.pkg',
     );
   });
 
   test('an unknown path falls back to the file name', () {
-    expect(
-      labeledPath(path: '/Volumes/SSD/backup', roots: roots),
-      'backup',
-    );
+    expect(labeledPath(path: '/Volumes/SSD/backup', roots: roots), 'backup');
   });
 }

@@ -7,28 +7,34 @@ publish_to: 'none'
 version: 1.2.0+3
 
 environment:
-  sdk: '>=3.4.3 <4.0.0'
+  sdk: ^3.13.0
+  flutter: '>=3.47.0'
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  flutter_riverpod: ^3.4.3
+  cupertino_ui: ^1.1.8
+  material_ui: ^1.14.0
+  flutter_riverpod: ^3.5.0
   shared_preferences: ^2.5.6
-  talker: ^5.1.20
-  talker_flutter: ^5.1.16
-  talker_riverpod_logger: ^5.1.20
-  slang: ^4.19.2
+  talker: ^5.4.4
+  talker_flutter: ^5.4.4
+  talker_riverpod_logger: ^5.4.4
+  slang: ^4.19.4
   slang_flutter: ^4.19.0
-  package_info_plus: ^9.0.1
+  package_info_plus: ^10.2.2
   path: ^1.9.1
+  unorm_dart: ^0.3.4
+  path_provider: ^2.1.7
+  ffi: ^2.1.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
 
-  flutter_lints: ^3.0.0
+  flutter_lints: ^6.0.0
   slang_build_runner: ^4.19.0
   build_runner: ^2.15.1
 

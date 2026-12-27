@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:copi/core/presentation/app_metrics.dart';
 import 'package:copi/core/presentation/apple_icon.dart';
 import 'package:copi/core/presentation/macos_button.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 
 /// Высота шапки. Та же величина стоит в `MainFlutterWindow` у кнопок окна.
@@ -48,9 +48,7 @@ class WindowBar extends StatelessWidget
             if (title != null)
               Positioned.fill(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: _titleGutter,
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: _titleGutter),
                   child: Center(
                     child: DefaultTextStyle.merge(
                       maxLines: 1,
@@ -74,7 +72,7 @@ class WindowBar extends StatelessWidget
                 children: [
                   if (canPop) const WindowBackButton(),
                   const Spacer(),
-                  if (trailing != null) trailing!,
+                  ?trailing,
                 ],
               ),
             ),
@@ -91,16 +89,25 @@ class WindowBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MacosButton(
-        symbol: 'chevron.backward',
-        symbolSize: 16,
-        symbolWeight: AppleIconWeight.semibold,
-        onPressed: () => Navigator.maybePop(context),
-      );
+    symbol: 'chevron.backward',
+    symbolSize: 16,
+    symbolWeight: AppleIconWeight.semibold,
+    onPressed: () => Navigator.maybePop(context),
+  );
 }
 
 Future<void> _dragWindow() async {
   try {
     await _windowChannel.invokeMethod<void>('startDrag');
+  } on MissingPluginException {
+    // В тестах канала окна нет.
+  }
+}
+
+/// Показывает файл в Finder, выделив его.
+Future<void> revealInFinder(String path) async {
+  try {
+    await _windowChannel.invokeMethod<void>('reveal', path);
   } on MissingPluginException {
     // В тестах канала окна нет.
   }

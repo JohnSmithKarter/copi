@@ -1,5 +1,5 @@
 import 'package:copi/core/presentation/app_metrics.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 const _radioSize = 16.0;
 const _radioDot = 6.0;
@@ -27,18 +27,18 @@ class MacosRadioGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Wrap(
-        spacing: AppSpace.s20,
-        runSpacing: AppSpace.s10,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          for (final option in options)
-            _MacosRadio(
-              label: option.label,
-              selected: option.value == value,
-              onPressed: () => onChanged(option.value),
-            ),
-        ],
-      );
+    spacing: AppSpace.s20,
+    runSpacing: AppSpace.s10,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      for (final option in options)
+        _MacosRadio(
+          label: option.label,
+          selected: option.value == value,
+          onPressed: () => onChanged(option.value),
+        ),
+    ],
+  );
 }
 
 class _MacosRadio extends StatelessWidget {
@@ -92,9 +92,7 @@ class _MacosRadio extends StatelessWidget {
           AppGap.w6,
           Text(
             label,
-            style: TextStyle(
-              color: CupertinoColors.label.resolveFrom(context),
-            ),
+            style: TextStyle(color: CupertinoColors.label.resolveFrom(context)),
           ),
         ],
       ),

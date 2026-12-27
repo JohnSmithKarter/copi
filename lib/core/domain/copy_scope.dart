@@ -14,7 +14,6 @@ String copyDestination({
   required String sourcePath,
   required String destinationPath,
   required CopyScope scope,
-}) =>
-    scope == CopyScope.contents
-        ? destinationPath
-        : p.join(destinationPath, p.basename(sourcePath));
+}) => scope == CopyScope.contents
+    ? destinationPath
+    : p.join(destinationPath, p.basename(sourcePath));

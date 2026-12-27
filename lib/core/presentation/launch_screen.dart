@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:copi/core/presentation/apple_icon.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 
 const _holdMs = 1000;
 const _motionMs = 1400;
@@ -243,25 +243,19 @@ Widget _glyph({
   AppleIconWeight weight = AppleIconWeight.regular,
   double scale = 1,
   double angle = 0,
-}) =>
-    Positioned(
-      left: at.dx - size / 2,
-      top: at.dy - size / 2,
-      width: size,
-      height: size,
-      child: Transform.rotate(
-        angle: angle,
-        child: Transform.scale(
-          scale: scale,
-          child: AppleIcon(
-            symbol,
-            size: size,
-            color: color,
-            weight: weight,
-          ),
-        ),
-      ),
-    );
+}) => Positioned(
+  left: at.dx - size / 2,
+  top: at.dy - size / 2,
+  width: size,
+  height: size,
+  child: Transform.rotate(
+    angle: angle,
+    child: Transform.scale(
+      scale: scale,
+      child: AppleIcon(symbol, size: size, color: color, weight: weight),
+    ),
+  ),
+);
 
 Offset _flight(Offset from, Offset to, double t) {
   final arc = math.sin(t * math.pi);
