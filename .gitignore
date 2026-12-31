@@ -44,3 +44,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Xcode: personal state of each developer
+**/xcuserdata/
+
+# Flutter regenerates these on every build
+/macos/Flutter/ephemeral/
